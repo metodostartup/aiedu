@@ -47,6 +47,8 @@
 .percurso-lista li small{margin-left:auto;font-size:10.5px;color:var(--mut);white-space:nowrap}
 .percurso-link{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:11.5px;font-weight:700;color:#f3c6ff;border-top:1px solid var(--borda);padding-top:13px;width:100%}
 .percurso-link:hover{color:#fff}
+button.percurso-link{background:none;border:0;border-top:1px solid var(--borda);padding:13px 0 0;margin-top:8px;cursor:pointer;font-family:inherit;text-align:left}
+button.percurso-link:focus-visible{outline:2px solid #a23cff;outline-offset:3px;border-radius:4px}
 
 /* ---------- certificado geral (bloco dourado) ---------- */
 .geral{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;padding:26px;margin-bottom:36px;
@@ -255,6 +257,9 @@
           <li><i>·</i> Buscando suas trilhas</li>
         </ul>
         <a class="percurso-link" href="missoes.html">Ver missões e progresso <span aria-hidden="true">→</span></a>
+        <button class="percurso-link" type="button" id="btn-nome">
+          <span id="btn-nome-txt">Corrigir nome do certificado</span> <span aria-hidden="true">✎</span>
+        </button>
       </aside>
     </section>
 
@@ -463,10 +468,18 @@
   }
 
   function renderTudo() {
+    renderNome();
     renderNumeros();
     renderPercurso();
     renderGeral();
     renderCards();
+  }
+
+  function renderNome() {
+    var alvo = document.getElementById('btn-nome-txt');
+    if (!alvo) return;
+    var n = nomeExibicao({ nome_aluno: (PERFIL && PERFIL.nome) || '' });
+    alvo.textContent = n === 'Seu nome completo' ? 'Corrigir nome do certificado' : 'Nome no certificado: ' + n;
   }
 
   function renderNumeros() {
@@ -876,6 +889,13 @@
     if (!alvoModal) return;
     var botao = this;
     baixar(alvoModal.tipo, alvoModal.curso, botao);
+  });
+
+  document.getElementById('btn-nome').addEventListener('click', function () {
+    abrirNome(nomeAtual()).then(function (nome) {
+      renderTudo();
+      toast('Nome do certificado atualizado para ' + nome + '.', 'ok');
+    }).catch(function () {});
   });
 
   document.getElementById('form-nome').addEventListener('submit', salvarNome);
