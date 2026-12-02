@@ -105,25 +105,25 @@
   Desenho.prototype.op = function (s) { this.ops.push(s); return this; };
 
   Desenho.prototype.retangulo = function (x, y, w, h, c, alpha) {
-    this.op('q ' + (alpha != null ? '/GS' + alpha + ' gs ' : '') + fill(c) + ' ' +
+    this.op('q ' + (alpha ? '/GS' + alpha + ' gs ' : '') + fill(c) + ' ' +
       num(x) + ' ' + num(y) + ' ' + num(w) + ' ' + num(h) + ' re f Q');
     return this;
   };
 
   Desenho.prototype.contorno = function (x, y, w, h, c, largura, alpha) {
-    this.op('q ' + (alpha != null ? '/GS' + alpha + ' gs ' : '') + stroke(c) + ' ' + num(largura) + ' w ' +
+    this.op('q ' + (alpha ? '/GS' + alpha + ' gs ' : '') + stroke(c) + ' ' + num(largura) + ' w ' +
       num(x) + ' ' + num(y) + ' ' + num(w) + ' ' + num(h) + ' re S Q');
     return this;
   };
 
   Desenho.prototype.linha = function (x1, y1, x2, y2, c, largura, alpha) {
-    this.op('q ' + (alpha != null ? '/GS' + alpha + ' gs ' : '') + stroke(c) + ' ' + num(largura) + ' w 1 J ' +
+    this.op('q ' + (alpha ? '/GS' + alpha + ' gs ' : '') + stroke(c) + ' ' + num(largura) + ' w 1 J ' +
       num(x1) + ' ' + num(y1) + ' m ' + num(x2) + ' ' + num(y2) + ' l S Q');
     return this;
   };
 
   Desenho.prototype.caminho = function (d, c, largura, preencher, alpha) {
-    this.op('q ' + (alpha != null ? '/GS' + alpha + ' gs ' : '') +
+    this.op('q ' + (alpha ? '/GS' + alpha + ' gs ' : '') +
       (preencher ? fill(c) : stroke(c) + ' ' + num(largura) + ' w 1 J 1 j') + ' ' + d + ' ' +
       (preencher ? 'f' : 'S') + ' Q');
     return this;
@@ -160,7 +160,7 @@
     var cmds = 'BT /' + FONTE_PDF[fonte] + ' ' + num(tam) + ' Tf ' + fill(c);
     if (track) cmds += ' ' + num(track) + ' Tc';
     cmds += ' 1 0 0 1 ' + num(px) + ' ' + num(y) + ' Tm ' + strPDF(txt) + ' Tj ET';
-    this.op((o.alpha != null ? 'q /GS' + o.alpha + ' gs ' : '') + cmds + (o.alpha != null ? ' Q' : ''));
+    this.op((o.alpha ? 'q /GS' + o.alpha + ' gs ' : '') + cmds + (o.alpha ? ' Q' : ''));
     return this;
   };
 
@@ -193,8 +193,9 @@
     d.linha(x, y, x, y + sy * L, c, 0.8, 9);
     d.poligono([[x + sx * 7, y], [x + sx * 7 + dg * sx, y + dg * sy], [x + sx * 7, y + 2 * dg * sy], [x + sx * 7 - dg * sx, y + dg * sy]], c, true, 0, 9);
     if (grande) {
-      d.caminho('M ' + num(x + sx * 14) + ' ' + num(y + sy * 14) +
-        ' c ' + num(sx * 12) + ' ' + num(-sy * 2) + ' ' + num(sx * 22) + ' ' + num(sy * 4) + ' ' + num(sx * 26) + ' ' + num(sy * 14), c, 0.6, false, 9);
+      var bx = x + sx * 14, by = y + sy * 14;
+      d.caminho(num(bx) + ' ' + num(by) + ' m ' +
+        num(bx + sx * 12) + ' ' + num(by - sy * 2) + ' ' + num(bx + sx * 22) + ' ' + num(by + sy * 4) + ' ' + num(bx + sx * 26) + ' ' + num(by + sy * 14) + ' c', c, 0.6, false, 9);
     }
   }
 
@@ -219,7 +220,7 @@
       pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]);
     }
     d.poligono(pts, COR.ouroEscuro, true, 0, 20);
-    d.circulo(x, y, r * 0.86, escuro, true, 0, 0);
+    d.circulo(x, y, r * 0.86, COR.preto, true, 0, 0);
     d.circulo(x, y, r * 0.86, COR.ouro, false, 0.9, 0);
     d.circulo(x, y, r * 0.76, COR.ouroEscuro, false, 0.4, 55);
     d.texto('AI EDU', x, y + r * 0.1, { fonte: 'Times-Bold', tamanho: r * 0.34, track: 0.8, cor: COR.ouroClaro });
@@ -390,7 +391,7 @@
       '/Shading << /Sfundo 11 0 R /Shalo 12 0 R >> ' +
       '/ExtGState << /GS9 13 0 R /GS12 14 0 R /GS20 15 0 R /GS38 16 0 R /GS45 17 0 R /GS55 18 0 R /GS60 19 0 R /GS62 20 0 R /GS70 21 0 R /GS75 22 0 R /GS80 23 0 R /GS85 24 0 R /GS88 25 0 R /GS92 26 0 R /GS96 27 0 R /GS100 28 0 R >> >> ' +
       '/Contents 4 0 R >>');
-    obj('', conteudo);
+    obj('<<', conteudo);
 
     obj('<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>');
     obj('<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>');

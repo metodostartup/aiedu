@@ -142,6 +142,16 @@
 .modal-cab h3{font-size:15px}
 .modal-acoes{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 
+/* ---------- nome completo ---------- */
+.modal-nome{width:min(470px,100%);background:linear-gradient(180deg,#170b1d,#0b0510);border:1px solid var(--borda-forte);border-radius:18px;padding:20px;box-shadow:0 30px 80px -20px rgba(0,0,0,.9)}
+.modal-nome p{font-size:12.5px;line-height:1.55;color:#b9a8c6;margin:0}
+.modal-nome label{display:block;font-size:12px;font-weight:600;color:#d9cfe3;margin:16px 0 6px;letter-spacing:.2px}
+.campo-nome input{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(162,60,255,.28);border-radius:10px;color:var(--txt);font:15px 'Inter',sans-serif;padding:13px 14px;outline:none;transition:border-color .18s,box-shadow .18s}
+.campo-nome input::placeholder{color:#6b5879}
+.campo-nome input:focus{border-color:#a23cff;box-shadow:0 0 0 3px rgba(162,60,255,.2)}
+.campo-nome input[aria-invalid="true"]{border-color:#ff6b81;box-shadow:0 0 0 3px rgba(255,107,129,.16)}
+.erro-nome{color:#ff9aa8;font-size:11.5px;line-height:1.4;margin-top:8px;min-height:16px}
+
 .cert-tela{position:relative;overflow:hidden;aspect-ratio:842/595;border-radius:8px;padding:clamp(12px,2.4vw,26px);
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(2px,.6vw,6px);
   background:radial-gradient(120% 150% at 50% 0%,#1e0d26 0%,#0a0410 55%,#050208 100%);
@@ -292,6 +302,26 @@
   </div>
 </div>
 
+<div class="modal-fundo" id="modal-nome" role="dialog" aria-modal="true" aria-labelledby="nome-titulo">
+  <form class="modal-nome" id="form-nome" novalidate>
+    <div class="modal-cab">
+      <h3 id="nome-titulo">Confirme seu nome completo</h3>
+      <button class="ic-btn" type="button" data-fechar-nome aria-label="Fechar confirmação de nome">✕</button>
+    </div>
+    <p>É este nome que sai impresso no seu certificado. Escreva nome e sobrenome, como consta no seu documento.</p>
+    <label for="nome-completo">Nome completo</label>
+    <div class="campo-nome">
+      <input id="nome-completo" name="nome" type="text" autocomplete="name" maxlength="80" required
+             placeholder="Ex.: Maria Aparecida Souza" aria-describedby="erro-nome">
+    </div>
+    <div class="erro-nome" id="erro-nome" role="alert"></div>
+    <div class="modal-acoes">
+      <button class="btn btn-sec" type="button" data-fechar-nome>Cancelar</button>
+      <button class="btn-ouro" type="submit" id="btn-confirmar-nome">Salvar e baixar PDF</button>
+    </div>
+  </form>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -426,7 +456,11 @@
     elGrid.innerHTML = Array(6).fill('<div class="skeleton" style="height:330px"></div>').join('');
   }
 
-  function nomeAluno() { return (PERFIL && PERFIL.nome) || (U && U.email) || 'Aluno AI Edu'; }
+  function nomeExibicao(cert) {
+    var n = (cert && cert.nome_aluno) || (PERFIL && PERFIL.nome) || '';
+    if (!n || /@/.test(n) || n.length < 5) return 'Seu nome completo';
+    return n;
+  }
 
   function renderTudo() {
     renderNumeros();
@@ -536,7 +570,7 @@
         '<span class="rot">Certificado</span>' +
         '<span class="tit">DE CONCLUSÃO</span>' +
         '<span class="linha"></span>' +
-        '<span class="nome">' + esc(nomeAluno()) + '</span>' +
+        '<span class="nome">' + esc(nomeExibicao(cert)) + '</span>' +
       '</div>' +
       '<span class="moeda" aria-hidden="true">' + (e === 'pronto' ? '★' : '·') + '</span>' +
       '<span class="estado ' + e + '">' + rotuloEstado(c) + '</span>' +
@@ -629,7 +663,7 @@
     if (tipo === 'geral') {
       dados = {
         tipo: 'geral', codigo: cert ? cert.codigo : 'emitido ao baixar',
-        aluno: cert ? cert.nome_aluno : nomeAluno(),
+        aluno: nomeExibicao(cert),
         texto: cert
           ? (cert.resumo || 'por concluir todas as trilhas da plataforma AI Edu.') + ' Emitido em ' + dataLonga(new Date(cert.emitido_em)) + '.'
           : 'por concluir todas as trilhas da plataforma AI Edu. Emitido em ' + dataLonga(new Date()) + '.'
@@ -638,7 +672,7 @@
       var carga = cert ? duracao(cert.carga_horaria_min) : duracao(curso.min);
       dados = {
         tipo: 'curso', codigo: cert ? cert.codigo : 'emitido ao baixar',
-        aluno: cert ? cert.nome_aluno : nomeAluno(),
+        aluno: nomeExibicao(cert),
         curso: cert ? cert.curso_titulo : curso.titulo,
         texto: 'concluiu todas as aulas da trilha, com carga horária de ' + carga + ', em ' + dataLonga(new Date(cert ? cert.emitido_em : Date.now())) + '.'
       };
@@ -686,11 +720,15 @@
     var rotulo = botao ? botao.textContent : '';
     if (botao) { botao.disabled = true; botao.textContent = 'Gerando…'; }
 
-    certPara(tipo, curso).then(function (cert) {
+    var certP = certPara(tipo, curso);
+    var nomeP = pedirNome(certP);
+
+    Promise.all([certP, nomeP]).then(function (par) {
+      var cert = par[0], nome = par[1];
       var carga = duracao(cert.carga_horaria_min || (curso ? curso.min : 0));
       return window.CertificadoPDF.baixar({
         variante: tipo,
-        aluno: cert.nome_aluno || nomeAluno(),
+        aluno: nome,
         curso: cert.curso_titulo || (curso ? curso.titulo : ''),
         cargaHoraria: carga,
         codigo: cert.codigo,
@@ -699,12 +737,108 @@
         resumo: cert.resumo
       });
     }).then(function () {
-      toast('Certificado em PDF gerado — confira seus downloads.', 'ok');
+      toast('Certificado em PDF gerado com o nome ' + nomeAtual() + ' — confira seus downloads.', 'ok');
       renderTudo();
     }).catch(function (e) {
+      if (e && e.message === 'cancelado') return;
       toast('Não foi possível gerar o PDF: ' + (e.message || e), 'err');
     }).then(function () {
       if (botao) { botao.disabled = false; botao.textContent = rotulo; }
+    });
+  }
+
+  /* ---------- nome completo antes de baixar ---------- */
+  var pedidoNome = null;
+
+  function nomeAtual() { return (PERFIL && PERFIL.nome) || ''; }
+
+  function nomeValido(v) {
+    var t = String(v || '').trim().replace(/\s+/g, ' ');
+    if (t.length < 5 || t.length > 80) return '';
+    if (/[0-9@]/.test(t)) return '';
+    var partes = t.split(' ');
+    if (partes.length < 2) return '';
+    for (var i = 0; i < partes.length; i++) if (partes[i].length < 2) return '';
+    return t;
+  }
+
+  function sugestaoNome(cert) {
+    var bruto = (cert && cert.nome_aluno) || (PERFIL && PERFIL.nome) || '';
+    return /@/.test(bruto) ? '' : bruto;
+  }
+
+  function abrirNome(sugestao) {
+    return new Promise(function (resolve, reject) {
+      var modal = document.getElementById('modal-nome');
+      var input = document.getElementById('nome-completo');
+      var erro = document.getElementById('erro-nome');
+      erro.textContent = '';
+      input.removeAttribute('aria-invalid');
+      input.value = sugestao || '';
+      modal.classList.add('aberto');
+      document.body.style.overflow = 'hidden';
+      pedidoNome = { resolve: resolve, reject: reject, modal: modal, input: input, erro: erro };
+      var focar = function () { input.focus(); input.select(); };
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) focar();
+      else setTimeout(focar, 40);
+    });
+  }
+
+  function fecharNome(cancelar) {
+    if (!pedidoNome) return;
+    var p = pedidoNome;
+    pedidoNome = null;
+    p.modal.classList.remove('aberto');
+    if (!document.getElementById('modal-cert').classList.contains('aberto')) document.body.style.overflow = '';
+    if (cancelar) p.reject(new Error('cancelado'));
+  }
+
+  function pedirNome(certP) {
+    return certP.then(function (cert) {
+      var sugerido = sugestaoNome(cert).trim().replace(/\s+/g, ' ');
+      if (sugerido && nomeValido(sugerido) === sugerido) return sugerido;
+      return abrirNome(sugerido);
+    });
+  }
+
+  function salvarNome(ev) {
+    ev.preventDefault();
+    if (!pedidoNome) return;
+    var p = pedidoNome;
+    var nome = nomeValido(p.input.value);
+    if (!nome) {
+      p.input.setAttribute('aria-invalid', 'true');
+      p.erro.textContent = 'Informe nome e sobrenome, sem números, com pelo menos 5 letras. Ex.: Maria Aparecida Souza.';
+      p.input.focus();
+      return;
+    }
+    var botao = document.getElementById('btn-confirmar-nome');
+    botao.disabled = true;
+    botao.textContent = 'Salvando…';
+
+    var gravar = (window.db && window.db.rpc)
+      ? window.db.rpc('definir_nome_certificado', { p_nome: nome }).then(function (r) {
+          if (r.error) throw new Error(r.error.message);
+          return (r.data && String(r.data)) || nome;
+        })
+      : Promise.resolve(nome);
+
+    gravar.then(function (salvo) {
+      PERFIL = PERFIL || {};
+      PERFIL.nome = salvo;
+      Object.keys(CERTS.curso).forEach(function (k) { if (CERTS.curso[k]) CERTS.curso[k].nome_aluno = salvo; });
+      if (CERTS.geral) CERTS.geral.nome_aluno = salvo;
+      var nomeEl = document.querySelector('#previa .cert-tela .nome');
+      if (nomeEl) nomeEl.textContent = salvo;
+      var alvo = pedidoNome;
+      if (alvo) { pedidoNome = null; alvo.modal.classList.remove('aberto'); alvo.resolve(salvo); }
+    }).catch(function (e) {
+      p.erro.textContent = 'Não foi possível salvar o nome: ' + (e.message || e);
+      p.input.setAttribute('aria-invalid', 'true');
+      p.input.focus();
+    }).then(function () {
+      botao.disabled = false;
+      botao.textContent = 'Salvar e baixar PDF';
     });
   }
 
@@ -744,8 +878,15 @@
     baixar(alvoModal.tipo, alvoModal.curso, botao);
   });
 
+  document.getElementById('form-nome').addEventListener('submit', salvarNome);
+  document.getElementById('modal-nome').addEventListener('click', function (ev) {
+    if (ev.target === this || ev.target.closest('[data-fechar-nome]')) fecharNome(true);
+  });
+
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && document.getElementById('modal-cert').classList.contains('aberto')) fecharPrevia();
+    if (e.key !== 'Escape') return;
+    if (document.getElementById('modal-nome').classList.contains('aberto')) { fecharNome(true); return; }
+    if (document.getElementById('modal-cert').classList.contains('aberto')) fecharPrevia();
   });
 
   if (window.db) carregar();
