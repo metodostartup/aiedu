@@ -127,7 +127,7 @@
 .art .estado.novo{color:#cfc6d9;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
 
 .corpo-cert{padding:15px 16px 16px;display:flex;flex-direction:column;gap:9px;flex:1}
-.corpo-cert h3{font-size:14.5px;line-height:1.32}
+.corpo-cert h3{font-size:14.5px;line-height:1.32;overflow-wrap:anywhere}
 .corpo-cert .meta-linha{font-size:11px}
 .corpo-cert .barra{height:5px}
 .acoes-cert{display:flex;gap:8px;margin-top:auto;padding-top:3px;flex-wrap:wrap}
@@ -156,6 +156,7 @@
 .cert-tela .div::after{content:"";position:absolute;left:50%;top:-2.5px;width:5px;height:5px;background:#d9b168;transform:translateX(-50%) rotate(45deg)}
 .cert-tela .intro{font-family:'Times New Roman',serif;font-style:italic;font-size:clamp(8px,1.1vw,11px);color:#cfc0da}
 .cert-tela .nome{font-family:'Times New Roman',serif;font-size:clamp(16px,3.2vw,34px);color:#fbf6ec;font-weight:700;line-height:1.15}
+.cert-tela .nome,.cert-tela .curso,.cert-tela .corpo{max-width:94%;overflow-wrap:anywhere}
 .cert-tela .curso{font-family:'Times New Roman',serif;font-size:clamp(11px,1.8vw,19px);color:#e8c877;font-weight:700}
 .cert-tela .corpo{font-family:'Times New Roman',serif;font-size:clamp(7px,1vw,10px);color:#cfc0da;max-width:78%}
 .cert-tela .pe{display:flex;align-items:center;gap:clamp(8px,3vw,28px);margin-top:clamp(6px,1.4vw,14px)}
