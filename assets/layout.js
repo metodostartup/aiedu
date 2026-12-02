@@ -40,7 +40,7 @@
     { sec:'Percurso do aluno' },
     { href:'missoes.html',   ic:'missoes',     t:'Missões e progresso', count:'0/12' },
     { href:'cursos.html',    ic:'guardados',   t:'Cursos guardados', count:'3' },
-    { href:'certificados.html', ic:'conquistas', t:'Certificados', count:'2' },
+    { href:'certificados.html', ic:'conquistas', t:'Certificados' },
     { sec:'Sua conta' },
     { href:'indique-ganhe.html', ic:'presente', t:'Indique e Ganhe' },
     { href:'suporte.html',   ic:'chat',        t:'Suporte Chat' },

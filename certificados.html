@@ -3,27 +3,207 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Certificados e Conquistas | AI Edu</title>
+<title>Certificados | AI Edu</title>
+<meta name="description" content="Biblioteca de certificados da AI Edu: baixe o certificado de cada trilha concluída e o Certificado Geral de Formação em Inteligência Artificial.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/app.css">
 <style>
-.cert-card{position:relative;isolation:isolate;padding:22px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 55%,rgba(255,255,255,.05)),linear-gradient(110deg,rgba(255,122,24,.05),rgba(255,45,138,.07) 48%,rgba(162,60,255,.08));-webkit-backdrop-filter:blur(40px) saturate(150%);backdrop-filter:blur(40px) saturate(150%);background-clip:padding-box;border:1px solid rgba(200,140,255,.45);border-radius:16px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 0 #1f0e25,0 18px 36px -14px rgba(0,0,0,.7)}
-.cert-card::before{content:"";position:absolute;top:-40px;right:-40px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(162,60,255,.25),transparent 70%)}
-.cert-card .selo{width:52px;height:52px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:22px;box-shadow:var(--glow)}
-.cert-card h3{font-size:16px;margin-top:13px}
-.cert-card .cod{font-size:11px;color:var(--mut);letter-spacing:.05em;margin-top:6px;font-family:monospace}
-.cert-card .acoes{display:flex;gap:9px;margin-top:15px}
-.cert-card .acoes .btn{flex:1;justify-content:center}
-.conquista-g{padding:18px;text-align:center}
-.conquista-g .med{font-size:34px;display:block;margin-bottom:9px}
-.conquista-g.locked{opacity:.45;filter:grayscale(.8)}
+/* ---------- vitrine ---------- */
+.vitrine{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;align-items:start;margin-bottom:34px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#d9b7ff}
+.eyebrow::before{content:"";width:26px;height:1px;background:rgba(217,183,255,.5)}
+.vitrine h1{font-family:'Sora',sans-serif;font-size:clamp(27px,3.1vw,40px);line-height:1.08;letter-spacing:-.022em;margin:14px 0 14px;max-width:20ch}
+.vitrine h1 em{font-style:normal;background:var(--neon);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vitrine .apoio{font-size:14px;line-height:1.62;color:var(--mut);max-width:56ch}
+.vitrine-acoes{display:flex;gap:11px;flex-wrap:wrap;margin:22px 0 20px}
+.vitrine-nums{display:flex;gap:26px;flex-wrap:wrap;border-top:1px solid var(--borda);padding-top:16px}
+.vitrine-nums div{min-width:78px}
+.vitrine-nums b{display:block;font-family:'Sora',sans-serif;font-size:21px;color:#fff;line-height:1.2}
+.vitrine-nums span{font-size:10.5px;color:var(--mut);letter-spacing:.04em}
+
+/* painel "seu percurso" */
+.percurso{position:relative;isolation:isolate;padding:18px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 55%,rgba(255,255,255,.05)),linear-gradient(110deg,rgba(255,122,24,.06),rgba(255,45,138,.08) 48%,rgba(162,60,255,.1));
+  -webkit-backdrop-filter:blur(40px) saturate(150%);backdrop-filter:blur(40px) saturate(150%);
+  border:1px solid rgba(200,140,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 0 #1f0e25,0 18px 36px -16px rgba(0,0,0,.7)}
+.percurso::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:var(--neon);opacity:.22;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.percurso-topo{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px}
+.percurso-topo span{font-size:9.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#cfc6d9}
+.percurso-topo b{font-size:11px;font-weight:700;color:#f3c6ff}
+.percurso-anel{display:flex;align-items:center;gap:14px}
+.anel{width:64px;height:64px;flex-shrink:0;transform:rotate(-90deg)}
+.anel circle{fill:none;stroke-width:6}
+.anel .f{stroke:rgba(200,140,255,.16)}
+.anel .v{stroke:url(#gradAnel);stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.3,1)}
+.percurso-anel b{font-family:'Sora',sans-serif;font-size:15px;color:#fff;display:block;line-height:1.3}
+.percurso-anel span{font-size:11.5px;color:var(--mut)}
+.percurso-lista{list-style:none;margin:16px 0 0;display:flex;flex-direction:column;gap:9px}
+.percurso-lista li{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--txt)}
+.percurso-lista li i{width:16px;height:16px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:9px;font-style:normal;background:rgba(200,140,255,.16);color:#e8d9ff}
+.percurso-lista li.ok i{background:rgba(126,226,168,.16);color:#7ee2a8}
+.percurso-lista li small{margin-left:auto;font-size:10.5px;color:var(--mut);white-space:nowrap}
+.percurso-link{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:11.5px;font-weight:700;color:#f3c6ff;border-top:1px solid var(--borda);padding-top:13px;width:100%}
+.percurso-link:hover{color:#fff}
+
+/* ---------- certificado geral (bloco dourado) ---------- */
+.geral{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;padding:26px;margin-bottom:36px;
+  display:grid;grid-template-columns:210px minmax(0,1fr);gap:26px;align-items:center;
+  background:
+    radial-gradient(120% 150% at 12% 0%,#241007 0%,#120711 45%,#07030b 100%);
+  border:1px solid rgba(217,177,104,.38);
+  box-shadow:inset 0 1px 0 rgba(255,236,190,.25),0 6px 0 #1b1108,0 26px 50px -22px rgba(0,0,0,.9)}
+.geral::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;opacity:.75;
+  background:conic-gradient(from var(--ang,0deg),rgba(217,177,104,.05),#f4dca4 18%,rgba(138,106,47,.1) 35%,#e8c877 58%,rgba(217,177,104,.05) 78%,#f4dca4 94%,rgba(217,177,104,.05));
+  animation:girarOuro 14s linear infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes girarOuro{to{--ang:360deg}}
+.geral-selo{position:relative;display:grid;place-items:center;aspect-ratio:1}
+.geral-selo .aro{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(217,177,104,.45);
+  background:radial-gradient(circle at 50% 45%,rgba(242,215,154,.16),transparent 62%)}
+.geral-selo .aro2{position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(217,177,104,.35);animation:girarLento 26s linear infinite}
+.geral-selo .luz{position:absolute;inset:22px;border-radius:50%;background:conic-gradient(from 0deg,rgba(242,215,154,.45),transparent 30%,rgba(232,200,119,.4) 60%,transparent 85%);filter:blur(9px);
+  -webkit-mask:radial-gradient(circle,transparent 52%,#000 60%);mask:radial-gradient(circle,transparent 52%,#000 60%);animation:girarLento 11s linear infinite}
+.geral-selo img{width:96px;height:auto;filter:drop-shadow(0 0 14px rgba(242,215,154,.35));position:relative}
+.geral-selo .estrelas{position:absolute;bottom:6px;display:flex;gap:5px;color:#f2d79a;font-size:10px;letter-spacing:.1em}
+@keyframes girarLento{to{transform:rotate(360deg)}}
+.geral-txt h2{font-size:clamp(20px,2.2vw,27px);line-height:1.18;margin:12px 0 10px;color:#fdf6e9}
+.tag-ouro{display:inline-flex;align-items:center;gap:8px;font-size:9.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;
+  color:#1d1206;background:linear-gradient(115deg,#f7e6b8,#d9b168 60%,#c49a4d);padding:5px 11px;border-radius:6px}
+.geral-txt p{font-size:13.5px;line-height:1.6;color:#d8c7b2;max-width:62ch}
+.geral-estado{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;color:#cbb99f;margin-top:14px}
+.geral-estado .ponto{width:7px;height:7px;border-radius:50%;background:#d9b168;box-shadow:0 0 10px #d9b168}
+.geral-estado .ponto.trancado{background:#8a7f90;box-shadow:none}
+.geral-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.geral-cod{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.06em;color:#e8c877;background:rgba(217,177,104,.1);border:1px solid rgba(217,177,104,.3);padding:4px 9px;border-radius:6px}
+
+.btn-ouro{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:12.5px;border-radius:10px;padding:10px 19px;border:none;
+  color:#1a1005;background:linear-gradient(120deg,#f7e7bd,#d9b168 48%,#b98f45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 0 #4a3418,0 12px 26px rgba(217,177,104,.22);transition:var(--trans)}
+.btn-ouro:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn-ouro:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+.btn-ouro.sec{background:transparent;color:#e8c877;border:1px solid rgba(217,177,104,.45);box-shadow:none}
+.btn-ouro.sec:hover{background:rgba(217,177,104,.08);color:#f7e7bd}
+
+/* ---------- grade de certificados ---------- */
+.grid-cert{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cert-card{position:relative;isolation:isolate;display:flex;flex-direction:column;border-radius:var(--raio);overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 55%,rgba(255,255,255,.045));
+  -webkit-backdrop-filter:blur(40px) saturate(150%);backdrop-filter:blur(40px) saturate(150%);
+  border:1px solid rgba(200,140,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 0 #1f0e25,0 18px 36px -14px rgba(0,0,0,.7);
+  transition:transform var(--trans),border-color var(--trans),box-shadow var(--trans)}
+.cert-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:var(--neon);opacity:.16;pointer-events:none;z-index:2;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:opacity var(--trans)}
+.cert-card:hover{transform:translateY(-3px);border-color:rgba(200,140,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 22px rgba(255,45,138,.3),0 7px 0 #1f0e25,0 22px 44px -12px rgba(0,0,0,.7)}
+.cert-card:hover::before{opacity:.5}
+.cert-card[data-estado="novo"]{opacity:.86}
+
+/* arte: miniatura do certificado preto e dourado */
+.art{position:relative;height:158px;flex-shrink:0;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(115% 130% at 50% 0%,#231023 0%,#0b0410 62%,#050208 100%);
+  border-bottom:1px solid rgba(217,177,104,.22)}
+.art::before{content:"";position:absolute;inset:10px;border:1px solid rgba(217,177,104,.5);border-radius:2px}
+.art::after{content:"";position:absolute;inset:14px;border:1px solid rgba(217,177,104,.2);border-radius:1px}
+.art .brilho{position:absolute;top:-60%;left:-30%;width:70%;height:220%;transform:rotate(18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,240,205,.16),transparent);opacity:0;transition:opacity .3s}
+.cert-card:hover .art .brilho{opacity:1;animation:passar 1.5s ease}
+@keyframes passar{from{left:-60%}to{left:120%}}
+.art .conteudo{position:relative;z-index:1;text-align:center;padding:0 20px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.art img{height:30px;width:auto;margin-bottom:5px;opacity:.96}
+.art .rot{font-size:8px;letter-spacing:.34em;color:#c9a86a;text-transform:uppercase}
+.art .tit{font-family:'Sora',sans-serif;font-size:13px;font-weight:800;letter-spacing:.14em;color:#f6e6c4}
+.art .sub{font-size:8px;letter-spacing:.26em;text-transform:uppercase;color:#9a8258}
+.art .linha{width:46px;height:1px;background:rgba(217,177,104,.6);margin:5px 0}
+.art .nome{font-size:9px;color:#d8c7b2;letter-spacing:.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.art .moeda{position:absolute;right:16px;bottom:16px;width:26px;height:26px;border-radius:50%;
+  background:conic-gradient(from 0deg,#8a6a2f,#f2d79a,#8a6a2f,#e8c877,#8a6a2f);display:grid;place-items:center;
+  box-shadow:0 0 12px rgba(242,215,154,.25);font-size:8px;color:#2a1c05;font-weight:800}
+.art .estado{position:absolute;left:16px;bottom:16px;font-size:8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:#0f0a04;background:linear-gradient(115deg,#f7e6b8,#d9b168);padding:3px 7px;border-radius:4px}
+.art .estado.andamento{color:#e8d9ff;background:rgba(162,60,255,.22);border:1px solid rgba(200,140,255,.5)}
+.art .estado.novo{color:#cfc6d9;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+
+.corpo-cert{padding:15px 16px 16px;display:flex;flex-direction:column;gap:9px;flex:1}
+.corpo-cert h3{font-size:14.5px;line-height:1.32}
+.corpo-cert .meta-linha{font-size:11px}
+.corpo-cert .barra{height:5px}
+.acoes-cert{display:flex;gap:8px;margin-top:auto;padding-top:3px;flex-wrap:wrap}
+.acoes-cert .btn,.acoes-cert .btn-ouro{flex:1;justify-content:center;padding:9px 12px;font-size:11.5px;white-space:nowrap}
+.acoes-cert a.btn{text-decoration:none}
+
+/* ---------- prévia / modal ---------- */
+.modal-fundo{position:fixed;inset:0;background:rgba(8,3,12,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:90;display:none;place-items:center;padding:18px;overflow-y:auto}
+.modal-fundo.aberto{display:grid;animation:fade .2s ease}
+.modal-cert{width:min(900px,100%);background:linear-gradient(180deg,#170b1d,#0b0510);border:1px solid var(--borda-forte);border-radius:18px;padding:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.9)}
+.modal-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.modal-cab h3{font-size:15px}
+.modal-acoes{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+
+.cert-tela{position:relative;overflow:hidden;aspect-ratio:842/595;border-radius:8px;padding:clamp(12px,2.4vw,26px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(2px,.6vw,6px);
+  background:radial-gradient(120% 150% at 50% 0%,#1e0d26 0%,#0a0410 55%,#050208 100%);
+  border:1px solid rgba(217,177,104,.45);color:#e6dcf0;font-family:'Inter',sans-serif}
+.cert-tela::before{content:"";position:absolute;inset:7px;border:1px solid rgba(217,177,104,.42);pointer-events:none}
+.cert-tela::after{content:"";position:absolute;inset:11px;border:1px solid rgba(217,177,104,.16);pointer-events:none}
+.cert-tela img{height:clamp(22px,3.4vw,34px);width:auto;margin-bottom:4px}
+.cert-tela .olho{font-size:clamp(6px,.72vw,7.5px);letter-spacing:.3em;text-transform:uppercase;color:#a98a4e}
+.cert-tela h4{font-family:'Times New Roman',serif;font-size:clamp(20px,4vw,40px);letter-spacing:.16em;color:#f2d79a;font-weight:700;margin:4px 0 0}
+.cert-tela .sub{font-size:clamp(6px,.78vw,8px);letter-spacing:.36em;text-transform:uppercase;color:#a98a4e}
+.cert-tela .div{width:clamp(80px,22vw,240px);height:1px;background:rgba(217,177,104,.55);margin:clamp(4px,.8vw,9px) 0;position:relative}
+.cert-tela .div::after{content:"";position:absolute;left:50%;top:-2.5px;width:5px;height:5px;background:#d9b168;transform:translateX(-50%) rotate(45deg)}
+.cert-tela .intro{font-family:'Times New Roman',serif;font-style:italic;font-size:clamp(8px,1.1vw,11px);color:#cfc0da}
+.cert-tela .nome{font-family:'Times New Roman',serif;font-size:clamp(16px,3.2vw,34px);color:#fbf6ec;font-weight:700;line-height:1.15}
+.cert-tela .curso{font-family:'Times New Roman',serif;font-size:clamp(11px,1.8vw,19px);color:#e8c877;font-weight:700}
+.cert-tela .corpo{font-family:'Times New Roman',serif;font-size:clamp(7px,1vw,10px);color:#cfc0da;max-width:78%}
+.cert-tela .pe{display:flex;align-items:center;gap:clamp(8px,3vw,28px);margin-top:clamp(6px,1.4vw,14px)}
+.cert-tela .selo{width:clamp(30px,5.4vw,54px);height:clamp(30px,5.4vw,54px);border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 40%,#241528,#0b0610 70%);border:1px solid #d9b168;color:#f2d79a;
+  font-family:'Times New Roman',serif;font-size:clamp(7px,1vw,10px);font-weight:700;letter-spacing:.06em}
+.cert-tela .cod{font-family:ui-monospace,monospace;font-size:clamp(5.5px,.8vw,7.5px);color:#a295ae;letter-spacing:.08em}
+
+/* versão geral com dourado animado */
+.cert-tela[data-tipo="geral"]{border-color:rgba(242,215,154,.6)}
+.cert-tela[data-tipo="geral"] h4{background:linear-gradient(100deg,#d9b168 12%,#fff6d8 34%,#e8c877 50%,#fff6d8 66%,#d9b168 88%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:brilhoOuro 7s linear infinite}
+@keyframes brilhoOuro{to{background-position:-220% 0}}
+.cert-tela[data-tipo="geral"] .estrelas{color:#f2d79a;font-size:clamp(7px,1.1vw,11px);letter-spacing:.34em;margin-top:2px}
+.cert-tela .poeira{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cert-tela .poeira i{position:absolute;bottom:-6px;width:2.5px;height:2.5px;border-radius:50%;background:#f2d79a;opacity:0;
+  box-shadow:0 0 6px rgba(242,215,154,.9);animation:subir 9s linear infinite}
+@keyframes subir{0%{transform:translateY(0);opacity:0}12%{opacity:.85}100%{transform:translateY(-340px);opacity:0}}
+
+/* estados */
+.aviso-estado{margin:0 0 18px}
+@media(prefers-reduced-motion:reduce){
+  .geral::before,.geral-selo .aro2,.geral-selo .luz,.cert-tela[data-tipo="geral"] h4{animation:none}
+  .cert-card:hover{transform:none}
+  .cert-card:hover .art .brilho{animation:none;opacity:0}
+  .cert-tela .poeira{display:none}
+}
+
+@media(max-width:1080px){
+  .grid-cert{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vitrine{grid-template-columns:minmax(0,1fr)}
+  .percurso{max-width:520px}
+}
+@media(max-width:820px){
+  .geral{grid-template-columns:1fr;text-align:left;padding:22px}
+  .geral-selo{width:150px;height:150px;margin:0 auto}
+}
+@media(max-width:640px){
+  .grid-cert{grid-template-columns:1fr}
+  .vitrine-acoes .btn,.vitrine-acoes .btn-ouro{flex:1;justify-content:center}
+  .modal-cert{padding:12px;border-radius:14px}
+}
 </style>
 </head>
 <body data-pagina="certificados.html">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c026d3"/><stop offset="1" stop-color="#a23cff"/></linearGradient>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="gradAnel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a18"/><stop offset=".5" stop-color="#ff2d8a"/><stop offset="1" stop-color="#a23cff"/></linearGradient>
+  <linearGradient id="gradOuro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e7bd"/><stop offset=".55" stop-color="#d9b168"/><stop offset="1" stop-color="#b98f45"/></linearGradient>
 </defs></svg>
 
 <header class="topbar" id="topbar" data-onde="Certificados"></header>
@@ -32,56 +212,543 @@
   <aside class="side" id="sidebar"></aside>
 
   <main class="dmain">
-    <div class="pagehead"><h1>Certificados</h1><p>Seus certificados com código único de verificação.</p></div>
+    <section class="vitrine" aria-labelledby="titulo-certificados">
+      <div>
+        <span class="eyebrow">Biblioteca AI Edu · Certificação</span>
+        <h1 id="titulo-certificados">Cada trilha concluída vira um <em>certificado em seu nome</em></h1>
+        <p class="apoio">Termine todas as aulas de uma trilha e o PDF oficial é liberado na hora, com fundo preto, logo AI Edu e código de verificação. Complete todas as trilhas para receber o Certificado Geral AI Edu — o reconhecimento de excelência da plataforma.</p>
+        <div class="vitrine-acoes">
+          <a class="btn btn-pri" href="#trilhas">Ver minhas trilhas</a>
+          <a class="btn btn-sec" href="#cert-geral">Certificado geral</a>
+        </div>
+        <div class="vitrine-nums" id="vitrine-nums" aria-live="polite">
+          <div><b>—</b><span>trilhas concluídas</span></div>
+          <div><b>—</b><span>certificados emitidos</span></div>
+          <div><b>—</b><span>horas certificadas</span></div>
+        </div>
+      </div>
 
-    <section class="grid-2" style="margin-bottom:30px">
-      <article class="cert-card">
-        <div class="selo">🎓</div>
-        <h3>Fundamentos da Inteligência Artificial</h3>
-        <div class="meta-linha" style="margin-top:6px"><span>Concluído em 12/11/2026</span><span>4h 20m</span><span class="estrela">nota 4.9</span></div>
-        <div class="cod">#AIEDU-2481</div>
-        <div class="acoes">
-          <button class="btn btn-pri" data-cert="Fundamentos da IA">Baixar PDF</button>
-          <button class="btn btn-sec" data-copiar="#AIEDU-2481">Copiar código</button>
+      <aside class="percurso" aria-label="Seu percurso">
+        <div class="percurso-topo"><span>Seu percurso</span><b id="percurso-xp">— XP</b></div>
+        <div class="percurso-anel">
+          <svg class="anel" viewBox="0 0 64 64" aria-hidden="true">
+            <circle class="f" cx="32" cy="32" r="27"/>
+            <circle class="v" id="anel-progresso" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
+          </svg>
+          <div>
+            <b id="percurso-titulo">Carregando seu progresso…</b>
+            <span id="percurso-sub">Um instante.</span>
+          </div>
         </div>
-      </article>
-      <article class="cert-card">
-        <div class="selo">🎓</div>
-        <h3>ChatGPT para Produtividade</h3>
-        <div class="meta-linha" style="margin-top:6px"><span>Concluído em 03/09/2026</span><span>2h 10m</span><span class="estrela">nota 4.9</span></div>
-        <div class="cod">#AIEDU-1957</div>
-        <div class="acoes">
-          <button class="btn btn-pri" data-cert="ChatGPT para Produtividade">Baixar PDF</button>
-          <button class="btn btn-sec" data-copiar="#AIEDU-1957">Copiar código</button>
-        </div>
-      </article>
+        <ul class="percurso-lista" id="percurso-lista">
+          <li><i>·</i> Buscando suas trilhas</li>
+        </ul>
+        <a class="percurso-link" href="missoes.html">Ver missões e progresso <span aria-hidden="true">→</span></a>
+      </aside>
     </section>
 
-    <div class="secao-tit"><h2>Conquistas</h2><span class="pct">2 de 6 desbloqueadas</span></div>
-    <section class="grid" id="grid-conquistas"></section>
+    <section class="geral" id="cert-geral" aria-labelledby="geral-titulo">
+      <div class="geral-selo" aria-hidden="true">
+        <div class="aro"></div><div class="aro2"></div><div class="luz"></div>
+        <img src="assets/logo-aiedu.png" alt="">
+        <span class="estrelas">★ ★ ★ ★ ★</span>
+      </div>
+      <div class="geral-txt">
+        <span class="tag-ouro">Certificado geral AI Edu</span>
+        <h2 id="geral-titulo">Formação completa em Inteligência Artificial</h2>
+        <p>O certificado de excelência da plataforma. Entregue a quem concluiu todas as trilhas — com o selo dourado, a soma de horas e aulas do percurso e código próprio de verificação.</p>
+        <div class="geral-estado" id="geral-estado"><span class="ponto trancado"></span> Verificando seu percurso…</div>
+        <div class="geral-acoes">
+          <button class="btn-ouro" id="btn-geral-pdf" type="button">Baixar PDF</button>
+          <button class="btn-ouro sec" id="btn-geral-ver" type="button">Visualizar</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="secao-tit"><h2 id="trilhas">Certificados por trilha</h2><span class="pct" id="contagem-trilhas"></span></div>
+    <div class="filtros" role="group" aria-label="Filtrar certificados">
+      <button class="chip ativo" data-filtro="todos" type="button" aria-pressed="true">Todos</button>
+      <button class="chip" data-filtro="prontos" type="button" aria-pressed="false">Prontos para baixar</button>
+      <button class="chip" data-filtro="andamento" type="button" aria-pressed="false">Em andamento</button>
+    </div>
+
+    <div class="aviso-estado" id="aviso"></div>
+    <section class="grid-cert" id="grid-cert" aria-live="polite" aria-busy="true"></section>
   </main>
 </div>
 
-<script src="assets/layout.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<div class="modal-fundo" id="modal-cert" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+  <div class="modal-cert">
+    <div class="modal-cab">
+      <h3 id="modal-titulo">Prévia do certificado</h3>
+      <button class="ic-btn" type="button" data-fechar aria-label="Fechar prévia">✕</button>
+    </div>
+    <div id="previa"></div>
+    <div class="modal-acoes">
+      <button class="btn btn-sec" type="button" data-fechar>Fechar</button>
+      <button class="btn-ouro" type="button" id="btn-baixar-modal">Baixar PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/config.js"></script>
 <script src="assets/supabase-client.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/layout.js"></script>
+<script src="assets/certificado-pdf.js"></script>
 <script>
-(function(){
-  document.getElementById('grid-conquistas').innerHTML = [
-    { m:'🔥', t:'7 dias seguidos', d:'Estudou todos os dias desta semana', on:true },
-    { m:'🎓', t:'Primeiro curso concluído', d:'Fundamentos da Inteligência Artificial', on:true },
-    { m:'🏆', t:'Trilha completa', d:'Conclua todas as aulas de uma trilha', on:false },
-    { m:'🧪', t:'Criador de prompts', d:'Guarde 10 prompts na sua biblioteca', on:false },
-    { m:'💬', t:'Primeira dúvida respondida', d:'Envie uma dúvida numa aula', on:false },
-    { m:'🚀', t:'Nível 5: Piloto', d:'Acumule 2.000 XP', on:false }
-  ].map(c => `<article class="card conquista-g ${c.on?'':'locked'}"><span class="med">${c.m}</span><h3 style="font-size:14px">${c.t}</h3><p style="font-size:11.5px;color:var(--mut);margin-top:4px">${c.d}</p></article>`).join('');
+(function () {
+  'use strict';
 
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-cert]');
-    if (b) window.toast('Gerando PDF do certificado: ' + b.dataset.cert + '…');
+  var U = null, PERFIL = null, ADMIN = false;
+  var CURSOS = [], FEITAS = new Set(), CERTS = { curso: {}, geral: null };
+  var FILTRO = 'todos', pronto = false, alvoModal = null;
+
+  var elGrid = document.getElementById('grid-cert');
+  var elAviso = document.getElementById('aviso');
+  var elToast = document.getElementById('toast');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function toast(msg, tipo) {
+    elToast.textContent = msg;
+    elToast.className = 'toast show ' + (tipo || '');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(function () { elToast.className = 'toast ' + (tipo || ''); }, 4200);
+  }
+
+  function duracao(min) { return window.CertificadoPDF.duracao(min); }
+  function dataLonga(d) { return window.CertificadoPDF.dataLonga(d); }
+
+  /* ---------- dados ---------- */
+  function carregar() {
+    elGrid.setAttribute('aria-busy', 'true');
+    esqueleto();
+
+    var pUser = window.db.auth.getUser().then(function (r) {
+      if (!r || !r.data || !r.data.user) throw new Error('Sessão expirada. Entre novamente.');
+      U = r.data.user;
+    });
+
+    return pUser.then(function () {
+      return Promise.all([
+        window.db.from('cursos')
+          .select('id,slug,titulo,categoria,nivel,duracao_min,modulos(id,aulas(id,duracao_seg))')
+          .eq('ativo', true).order('criado_em'),
+        window.db.from('aulas_concluidas').select('aula_id').eq('usuario_id', U.id),
+        window.db.from('certificados').select('*').eq('usuario_id', U.id).order('emitido_em'),
+        window.db.from('perfis').select('nome,papel,xp').eq('id', U.id).maybeSingle()
+      ]);
+    }).then(function (res) {
+      var erro = res.filter(function (r) { return r.error; })[0];
+      if (erro) throw erro.error;
+
+      PERFIL = res[3].data || {};
+      ADMIN = PERFIL.papel === 'admin';
+      FEITAS = new Set((res[1].data || []).map(function (x) { return x.aula_id; }));
+
+      CURSOS = (res[0].data || []).map(function (c) {
+        var aulas = (c.modulos || []).reduce(function (acc, m) { return acc.concat(m.aulas || []); }, []);
+        var feitas = aulas.filter(function (a) { return FEITAS.has(a.id); }).length;
+        var seg = aulas.reduce(function (s, a) { return s + (a.duracao_seg || 0); }, 0);
+        return {
+          id: c.id, slug: c.slug, titulo: c.titulo, categoria: c.categoria, nivel: c.nivel,
+          total: aulas.length, feitas: feitas,
+          min: c.duracao_min || Math.round(seg / 60),
+          pct: aulas.length ? Math.round(feitas / aulas.length * 100) : 0
+        };
+      });
+
+      (res[2].data || []).forEach(function (c) {
+        if (c.tipo === 'geral') CERTS.geral = c;
+        else if (c.curso_id) CERTS.curso[c.curso_id] = c;
+      });
+
+      pronto = true;
+      elGrid.setAttribute('aria-busy', 'false');
+      return garantirEmissoes();
+    }).then(function () {
+      renderTudo();
+    }).catch(function (e) {
+      pronto = false;
+      elGrid.setAttribute('aria-busy', 'false');
+      elGrid.innerHTML = '';
+      elAviso.innerHTML = '<div class="vazio" role="alert"><span class="ico" aria-hidden="true">⚠️</span>' +
+        'Não foi possível carregar seus certificados.<br><span style="font-size:12px">' + esc(e.message || e) + '</span>' +
+        '<div style="margin-top:14px"><button class="btn btn-pri" id="btn-retry" type="button">Tentar novamente</button></div></div>';
+      var b = document.getElementById('btn-retry');
+      if (b) b.addEventListener('click', function () { elAviso.innerHTML = ''; carregar(); });
+      document.getElementById('vitrine-nums').innerHTML =
+        '<div><b>—</b><span>trilhas concluídas</span></div><div><b>—</b><span>certificados emitidos</span></div><div><b>—</b><span>horas certificadas</span></div>';
+    });
+  }
+
+  /* certificados que o aluno já conquistou mas ainda não estavam gravados */
+  function garantirEmissoes() {
+    if (ADMIN) return Promise.resolve();
+    var fila = Promise.resolve();
+    CURSOS.forEach(function (c) {
+      if (c.total > 0 && c.feitas === c.total && !CERTS.curso[c.id]) {
+        fila = fila.then(function () {
+          return window.db.rpc('emitir_certificado', { p_curso: c.id }).then(function (r) {
+            if (!r.error && r.data) CERTS.curso[c.id] = r.data;
+          });
+        });
+      }
+    });
+    if (geralElegivel() && !CERTS.geral) {
+      fila = fila.then(function () {
+        return window.db.rpc('emitir_certificado_geral').then(function (r) {
+          if (!r.error && r.data) CERTS.geral = r.data;
+        });
+      });
+    }
+    return fila;
+  }
+
+  function cursosComAulas() { return CURSOS.filter(function (c) { return c.total > 0; }); }
+  function geralElegivel() {
+    var lista = cursosComAulas();
+    return lista.length > 0 && lista.every(function (c) { return c.feitas === c.total; });
+  }
+  function podeGeral() { return !!CERTS.geral || geralElegivel() || ADMIN; }
+
+  /* ---------- render ---------- */
+  function esqueleto() {
+    elAviso.innerHTML = '';
+    elGrid.innerHTML = Array(6).fill('<div class="skeleton" style="height:330px"></div>').join('');
+  }
+
+  function nomeAluno() { return (PERFIL && PERFIL.nome) || (U && U.email) || 'Aluno AI Edu'; }
+
+  function renderTudo() {
+    renderNumeros();
+    renderPercurso();
+    renderGeral();
+    renderCards();
+  }
+
+  function renderNumeros() {
+    var prontas = CURSOS.filter(function (c) { return c.total > 0 && c.feitas === c.total; });
+    var emitidos = Object.keys(CERTS.curso).length + (CERTS.geral ? 1 : 0);
+    var horas = prontas.reduce(function (s, c) { return s + c.min; }, 0);
+    document.getElementById('vitrine-nums').innerHTML =
+      '<div><b>' + prontas.length + '</b><span>trilhas concluídas</span></div>' +
+      '<div><b>' + emitidos + '</b><span>certificados emitidos</span></div>' +
+      '<div><b>' + duracao(horas) + '</b><span>horas certificadas</span></div>';
+  }
+
+  function renderPercurso() {
+    var totalAulas = CURSOS.reduce(function (s, c) { return s + c.total; }, 0);
+    var feitas = CURSOS.reduce(function (s, c) { return s + c.feitas; }, 0);
+    var pct = totalAulas ? Math.round(feitas / totalAulas * 100) : 0;
+
+    document.getElementById('percurso-xp').textContent = (PERFIL && PERFIL.xp ? PERFIL.xp : 0) + ' XP';
+    document.getElementById('percurso-titulo').textContent = totalAulas ? pct + '% do percurso concluído' : 'Percurso ainda sem aulas';
+    document.getElementById('percurso-sub').textContent = totalAulas
+      ? feitas + ' de ' + totalAulas + ' aulas concluídas'
+      : 'Assim que houver aulas publicadas, seu progresso aparece aqui.';
+
+    var anel = document.getElementById('anel-progresso');
+    var total = 169.6;
+    anel.setAttribute('stroke-dashoffset', String(total - total * pct / 100));
+
+    var lista = [];
+    var proximo = CURSOS.filter(function (c) { return c.total > 0 && c.feitas < c.total; })
+      .sort(function (a, b) { return b.pct - a.pct; })[0];
+    if (proximo) {
+      lista.push('<li><i aria-hidden="true">▶</i> Retomar: ' + esc(proximo.titulo) +
+        ' <small>' + proximo.feitas + '/' + proximo.total + ' aulas</small></li>');
+    }
+    var concluidosSemPdf = CURSOS.filter(function (c) { return c.total > 0 && c.feitas === c.total && !CERTS.curso[c.id]; });
+    if (concluidosSemPdf.length) {
+      lista.push('<li class="ok"><i aria-hidden="true">✓</i> ' + concluidosSemPdf.length +
+        ' certificado(s) recém-liberado(s) <small>agora</small></li>');
+    }
+    var restantes = CURSOS.filter(function (c) { return c.total > 0 && c.feitas < c.total; }).length;
+    if (restantes) {
+      lista.push('<li><i aria-hidden="true">◎</i> ' + restantes + ' trilha(s) para o certificado geral <small>em aberto</small></li>');
+    }
+    if (CERTS.geral) {
+      lista.push('<li class="ok"><i aria-hidden="true">★</i> Certificado geral AI Edu emitido <small>' + esc(CERTS.geral.codigo) + '</small></li>');
+    }
+    if (!lista.length) lista.push('<li><i aria-hidden="true">·</i> Nenhuma trilha publicada ainda</li>');
+    document.getElementById('percurso-lista').innerHTML = lista.join('');
+
+    var emitidos = CURSOS.filter(function (c) { return !!CERTS.curso[c.id]; }).length;
+    document.getElementById('contagem-trilhas').textContent = CURSOS.length
+      ? emitidos + ' de ' + CURSOS.length + ' certificados de trilha emitidos'
+      : '';
+  }
+
+  function renderGeral() {
+    var el = document.getElementById('geral-estado');
+    var btnPdf = document.getElementById('btn-geral-pdf');
+    var btnVer = document.getElementById('btn-geral-ver');
+    var liberado = podeGeral();
+
+    if (CERTS.geral) {
+      el.innerHTML = '<span class="ponto"></span> Emitido em ' + esc(new Date(CERTS.geral.emitido_em).toLocaleDateString('pt-BR')) +
+        ' · <span class="geral-cod">' + esc(CERTS.geral.codigo) + '</span>';
+    } else if (liberado) {
+      el.innerHTML = '<span class="ponto"></span> Você concluiu todas as trilhas — o certificado geral será emitido ao baixar.';
+    } else {
+      var lista = cursosComAulas();
+      var prontas = lista.filter(function (c) { return c.feitas === c.total; }).length;
+      el.innerHTML = '<span class="ponto trancado"></span> ' + prontas + ' de ' + lista.length +
+        ' trilhas concluídas. Conclua todas para liberar o certificado geral.';
+    }
+
+    btnPdf.disabled = !liberado;
+    btnVer.disabled = !liberado;
+    btnPdf.title = liberado ? 'Baixar o certificado geral em PDF' : 'Conclua todas as trilhas para liberar';
+    btnVer.title = btnPdf.title;
+  }
+
+  function estadoCurso(c) {
+    if (c.total === 0) return 'vazio';
+    if (c.feitas === c.total) return 'pronto';
+    if (c.feitas > 0) return 'andamento';
+    return 'novo';
+  }
+
+  function rotuloEstado(c) {
+    var e = estadoCurso(c);
+    if (e === 'pronto') return 'Concluído';
+    if (e === 'andamento') return 'Em andamento';
+    if (e === 'vazio') return 'Em breve';
+    return 'Não iniciado';
+  }
+
+  function cardCurso(c) {
+    var e = estadoCurso(c);
+    var cert = CERTS.curso[c.id];
+    var arte = '<div class="art"><span class="brilho"></span>' +
+      '<div class="conteudo">' +
+        '<img src="assets/logo-aiedu.png" alt="">' +
+        '<span class="rot">Certificado</span>' +
+        '<span class="tit">DE CONCLUSÃO</span>' +
+        '<span class="linha"></span>' +
+        '<span class="nome">' + esc(nomeAluno()) + '</span>' +
+      '</div>' +
+      '<span class="moeda" aria-hidden="true">' + (e === 'pronto' ? '★' : '·') + '</span>' +
+      '<span class="estado ' + e + '">' + rotuloEstado(c) + '</span>' +
+    '</div>';
+
+    var acoes;
+    if (ADMIN) {
+      acoes = '<button class="btn-ouro" type="button" data-baixar="' + c.id + '">Baixar PDF</button>' +
+              '<button class="btn btn-sec" type="button" data-ver="' + c.id + '">Ver</button>';
+    } else if (e === 'pronto') {
+      acoes = '<button class="btn-ouro" type="button" data-baixar="' + c.id + '">Baixar PDF</button>' +
+              '<button class="btn btn-sec" type="button" data-ver="' + c.id + '">Ver</button>';
+    } else if (e === 'vazio') {
+      acoes = '<a class="btn btn-sec" href="curso.html?slug=' + encodeURIComponent(c.slug) + '">Ver trilha</a>';
+    } else {
+      acoes = '<button class="btn-ouro" type="button" data-baixar="' + c.id + '" disabled title="Conclua todas as aulas para liberar">Baixar PDF</button>' +
+              '<a class="btn btn-sec" href="curso.html?slug=' + encodeURIComponent(c.slug) + '">' + (c.feitas ? 'Continuar' : 'Começar') + '</a>';
+    }
+
+    var metaCert = cert
+      ? '<span class="pct">Emitido em ' + esc(new Date(cert.emitido_em).toLocaleDateString('pt-BR')) + '</span>'
+      : '<span class="pct">' + (ADMIN ? 'Admin: download liberado' : (e === 'pronto' ? 'Liberado agora' : 'Faltam ' + (c.total - c.feitas) + ' aulas')) + '</span>';
+
+    return '<article class="cert-card" data-estado="' + e + '" data-curso="' + c.id + '">' + arte +
+      '<div class="corpo-cert">' +
+        (c.categoria ? '<span class="tag">' + esc(c.categoria) + '</span>' : '') +
+        '<h3>' + esc(c.titulo) + '</h3>' +
+        '<div class="meta-linha"><span>' + c.total + ' aulas</span><span>·</span><span>' + duracao(c.min) + '</span>' +
+          (c.nivel ? '<span class="nivel-pill ' + esc(String(c.nivel).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')) + '">' + esc(c.nivel) + '</span>' : '') +
+        '</div>' +
+        '<div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + c.pct + '" aria-label="Progresso em ' + esc(c.titulo) + '"><i style="width:' + c.pct + '%"></i></div>' +
+        '<div class="meta-linha"><span class="pct">' + c.feitas + ' de ' + c.total + ' aulas · ' + c.pct + '%</span>' + metaCert + '</div>' +
+        '<div class="acoes-cert">' + acoes + '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderCards() {
+    if (!pronto) return;
+    if (!CURSOS.length) {
+      elGrid.innerHTML = '';
+      elAviso.innerHTML = '<div class="vazio"><span class="ico" aria-hidden="true">🎓</span>' +
+        'Ainda não há trilhas publicadas na plataforma.<br>Assim que a primeira trilha entrar no ar, ela aparece aqui com o espaço para o seu certificado.</div>';
+      return;
+    }
+    var lista = CURSOS.filter(function (c) {
+      if (FILTRO === 'prontos') return estadoCurso(c) === 'pronto';
+      if (FILTRO === 'andamento') return estadoCurso(c) === 'andamento' || estadoCurso(c) === 'novo';
+      return true;
+    });
+    if (!lista.length) {
+      elGrid.innerHTML = '';
+      elAviso.innerHTML = '<div class="vazio"><span class="ico" aria-hidden="true">⌛</span>' +
+        (FILTRO === 'prontos'
+          ? 'Nenhum certificado pronto ainda. Conclua todas as aulas de uma trilha e ele aparece aqui.'
+          : 'Nenhuma trilha em andamento agora.') + '</div>';
+      return;
+    }
+    elAviso.innerHTML = '';
+    elGrid.innerHTML = lista.map(cardCurso).join('');
+  }
+
+  /* ---------- prévia ---------- */
+  function htmlPrevia(dados) {
+    var geral = dados.tipo === 'geral';
+    var poeira = geral
+      ? '<span class="poeira" aria-hidden="true">' + Array(14).fill(0).map(function (_, i) {
+          return '<i style="left:' + (4 + i * 6.8) + '%;animation-delay:' + (i * 0.7).toFixed(1) + 's"></i>';
+        }).join('') + '</span>'
+      : '';
+    return '<article class="cert-tela" data-tipo="' + (geral ? 'geral' : 'curso') + '">' + poeira +
+      '<img src="assets/logo-aiedu.png" alt="AI Edu">' +
+      '<span class="olho">Plataforma de inteligência artificial</span>' +
+      '<h4>' + (geral ? 'FORMAÇÃO COMPLETA' : 'CERTIFICADO') + '</h4>' +
+      '<span class="sub">' + (geral ? 'Em inteligência artificial' : 'De conclusão de curso') + '</span>' +
+      (geral ? '<span class="estrelas" aria-hidden="true">★ ★ ★ ★ ★</span>' : '') +
+      '<span class="div"></span>' +
+      '<span class="intro">' + (geral ? 'Conferido a' : 'Certificamos que') + '</span>' +
+      '<strong class="nome">' + esc(dados.aluno) + '</strong>' +
+      (geral ? '' : '<span class="curso">' + esc(dados.curso) + '</span>') +
+      '<p class="corpo">' + esc(dados.texto) + '</p>' +
+      '<div class="pe"><div class="selo">AI<br>EDU</div>' +
+      '<span class="cod">' + esc(dados.codigo) + '</span></div>' +
+    '</article>';
+  }
+
+  function abrirPrevia(tipo, curso) {
+    var cert = tipo === 'geral' ? CERTS.geral : (curso && CERTS.curso[curso.id]);
+    var dados;
+    if (tipo === 'geral') {
+      dados = {
+        tipo: 'geral', codigo: cert ? cert.codigo : 'emitido ao baixar',
+        aluno: cert ? cert.nome_aluno : nomeAluno(),
+        texto: cert
+          ? (cert.resumo || 'por concluir todas as trilhas da plataforma AI Edu.') + ' Emitido em ' + dataLonga(new Date(cert.emitido_em)) + '.'
+          : 'por concluir todas as trilhas da plataforma AI Edu. Emitido em ' + dataLonga(new Date()) + '.'
+      };
+    } else {
+      var carga = cert ? duracao(cert.carga_horaria_min) : duracao(curso.min);
+      dados = {
+        tipo: 'curso', codigo: cert ? cert.codigo : 'emitido ao baixar',
+        aluno: cert ? cert.nome_aluno : nomeAluno(),
+        curso: cert ? cert.curso_titulo : curso.titulo,
+        texto: 'concluiu todas as aulas da trilha, com carga horária de ' + carga + ', em ' + dataLonga(new Date(cert ? cert.emitido_em : Date.now())) + '.'
+      };
+    }
+    document.getElementById('previa').innerHTML = htmlPrevia(dados);
+    alvoModal = { tipo: tipo, curso: curso };
+    document.getElementById('modal-titulo').textContent = tipo === 'geral' ? 'Certificado geral AI Edu' : 'Certificado — ' + (cert ? cert.curso_titulo : curso.titulo);
+    var modal = document.getElementById('modal-cert');
+    modal.classList.add('aberto');
+    document.body.style.overflow = 'hidden';
+    var fechar = modal.querySelector('[data-fechar]');
+    if (fechar) fechar.focus();
+  }
+
+  function fecharPrevia() {
+    document.getElementById('modal-cert').classList.remove('aberto');
+    document.body.style.overflow = '';
+    alvoModal = null;
+  }
+
+  /* ---------- download ---------- */
+  function certPara(tipo, curso) {
+    if (tipo === 'geral') {
+      if (CERTS.geral) return Promise.resolve(CERTS.geral);
+      var rpc = ADMIN ? 'emitir_certificado_geral_para' : 'emitir_certificado_geral';
+      var args = ADMIN ? { p_usuario: U.id } : {};
+      return window.db.rpc(rpc, args).then(function (r) {
+        if (r.error) throw new Error(r.error.message);
+        CERTS.geral = r.data;
+        return r.data;
+      });
+    }
+    if (CERTS.curso[curso.id]) return Promise.resolve(CERTS.curso[curso.id]);
+    var rpcC = ADMIN ? 'emitir_certificado_para' : 'emitir_certificado';
+    var argsC = ADMIN ? { p_usuario: U.id, p_curso: curso.id } : { p_curso: curso.id };
+    return window.db.rpc(rpcC, argsC).then(function (r) {
+      if (r.error) throw new Error(r.error.message);
+      CERTS.curso[curso.id] = r.data;
+      return r.data;
+    });
+  }
+
+  function baixar(tipo, curso, botao) {
+    if (!window.CertificadoPDF) { toast('Gerador de PDF não carregou. Recarregue a página.', 'err'); return; }
+    var rotulo = botao ? botao.textContent : '';
+    if (botao) { botao.disabled = true; botao.textContent = 'Gerando…'; }
+
+    certPara(tipo, curso).then(function (cert) {
+      var carga = duracao(cert.carga_horaria_min || (curso ? curso.min : 0));
+      return window.CertificadoPDF.baixar({
+        variante: tipo,
+        aluno: cert.nome_aluno || nomeAluno(),
+        curso: cert.curso_titulo || (curso ? curso.titulo : ''),
+        cargaHoraria: carga,
+        codigo: cert.codigo,
+        data: dataLonga(new Date(cert.emitido_em || Date.now())),
+        totalAulas: cert.aulas_total,
+        resumo: cert.resumo
+      });
+    }).then(function () {
+      toast('Certificado em PDF gerado — confira seus downloads.', 'ok');
+      renderTudo();
+    }).catch(function (e) {
+      toast('Não foi possível gerar o PDF: ' + (e.message || e), 'err');
+    }).then(function () {
+      if (botao) { botao.disabled = false; botao.textContent = rotulo; }
+    });
+  }
+
+  /* ---------- eventos ---------- */
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-baixar]');
+    if (b) {
+      var c = CURSOS.filter(function (x) { return x.id === b.getAttribute('data-baixar'); })[0];
+      if (c) baixar('curso', c, b);
+      return;
+    }
+    var v = ev.target.closest('[data-ver]');
+    if (v) {
+      var cv = CURSOS.filter(function (x) { return x.id === v.getAttribute('data-ver'); })[0];
+      if (cv) abrirPrevia('curso', cv);
+      return;
+    }
+    var f = ev.target.closest('[data-filtro]');
+    if (f) {
+      FILTRO = f.getAttribute('data-filtro');
+      document.querySelectorAll('[data-filtro]').forEach(function (x) {
+        var ativo = x === f;
+        x.classList.toggle('ativo', ativo);
+        x.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+      });
+      renderCards();
+      return;
+    }
+    if (ev.target.closest('[data-fechar]') || ev.target.id === 'modal-cert') fecharPrevia();
   });
+
+  document.getElementById('btn-geral-pdf').addEventListener('click', function () { baixar('geral', null, this); });
+  document.getElementById('btn-geral-ver').addEventListener('click', function () { abrirPrevia('geral', null); });
+  document.getElementById('btn-baixar-modal').addEventListener('click', function () {
+    if (!alvoModal) return;
+    var botao = this;
+    baixar(alvoModal.tipo, alvoModal.curso, botao);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.getElementById('modal-cert').classList.contains('aberto')) fecharPrevia();
+  });
+
+  if (window.db) carregar();
+  else window.addEventListener('load', carregar);
 })();
 </script>
 </body>

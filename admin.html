@@ -142,6 +142,8 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
         <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Visão geral</a>
       <a class="sitem" data-p="cursos" href="#cursos" role="button" tabindex="0">
         <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Cursos e aulas</a>
+      <a class="sitem" data-p="certificados" href="#certificados" role="button" tabindex="0">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg>Certificados</a>
       <a class="sitem" data-p="skills" href="#skills" role="button" tabindex="0">
         <svg viewBox="0 0 24 24"><path d="M12 2 9.8 8.8H3l5.6 4.3-2.2 6.9 5.6-4.4 5.6 4.4-2.2-6.9L21 8.8h-6.8z"/></svg>Skills de IA</a>
       <a class="sitem" data-p="prompts" href="#prompts" role="button" tabindex="0">
@@ -428,6 +430,34 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
       </div>
     </section>
 
+    <!-- CERTIFICADOS -->
+    <section class="painel" id="p-certificados">
+      <div class="pagehead"><div><h1>Certificados</h1><p>Baixe o certificado de qualquer aluno — a conclusão do curso não é obrigatória para o admin.</p></div></div>
+      <div class="cartao">
+        <h3>Emitir e baixar</h3>
+        <div class="grade">
+          <div class="campo" style="grid-column:1/-1;max-width:420px">
+            <label for="cert-aluno">Aluno</label>
+            <select id="cert-aluno"></select>
+          </div>
+        </div>
+        <div class="rolagem" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Curso</th><th>Aulas</th><th>Progresso do aluno</th><th>Certificado</th><th></th></tr></thead>
+            <tbody id="tb-cert-cursos"><tr><td colspan="5" style="color:var(--mut)">Carregando…</td></tr></tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px">
+          <button class="acao fim" type="button" id="btn-cert-geral">Baixar certificado geral AI Edu</button>
+          <span style="font-size:11.5px;color:var(--mut)">Cada download gera o PDF com o nome do aluno e um código de verificação próprio.</span>
+        </div>
+      </div>
+      <div class="cartao rolagem">
+        <h3>Certificados emitidos</h3>
+        <table><thead><tr><th>Aluno</th><th>Tipo</th><th>Curso</th><th>Código</th><th>Emitido</th><th></th></tr></thead><tbody id="tb-cert-emitidos"></tbody></table>
+      </div>
+    </section>
+
     <!-- USUÁRIOS -->
     <section class="painel" id="p-usuarios">
       <div class="pagehead"><div><h1>Usuários cadastrados</h1><p>Perfis dos alunos; o papel define quem acessa este painel.</p></div></div>
@@ -510,6 +540,7 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/supabase-client.js"></script>
+<script src="assets/certificado-pdf.js"></script>
 <script>
 (function(){
 'use strict';
@@ -565,7 +596,7 @@ document.getElementById('admin-backdrop').addEventListener('click',function(){
 });
 
 /* ---------- visão geral ---------- */
-function carregarTudo(){visao();cursos();skills();prompts();ferramentas();parceiros();afiliados();suporte();usuarios();pagamentos();}
+function carregarTudo(){visao();cursos();skills();prompts();ferramentas();parceiros();afiliados();suporte();usuarios();pagamentos();certificados();}
 function visao(){
   Promise.all([
     db().from('cursos').select('id',{count:'exact',head:true}),
@@ -1327,6 +1358,139 @@ document.getElementById('form-pagamento').addEventListener('submit',function(e){
   db().from('configuracoes').upsert({chave:'pagamento',valor:v,atualizado_em:new Date().toISOString()})
     .then(function(r){if(r.error)return falha(r.error);msg('Recebimento salvo.');});
 });
+
+/* ============ CERTIFICADOS ============ */
+var certEstado={alunos:[],cursos:[],certs:[],aluno:'',progresso:{}};
+
+function certificados(){
+  Promise.all([
+    db().from('perfis').select('id,nome,papel').order('nome'),
+    db().from('cursos').select('id,slug,titulo,duracao_min,modulos(aulas(id,duracao_seg))').order('criado_em'),
+    db().from('certificados').select('*').order('emitido_em',{ascending:false}).limit(300)
+  ]).then(function(rs){
+    if(rs[0].error)return falha(rs[0].error);
+    if(rs[1].error)return falha(rs[1].error);
+    if(rs[2].error)return falha(rs[2].error);
+
+    certEstado.alunos=rs[0].data||[];
+    certEstado.cursos=(rs[1].data||[]).map(function(c){
+      var aulas=(c.modulos||[]).reduce(function(a,m){return a.concat(m.aulas||[]);},[]);
+      return {
+        id:c.id,titulo:c.titulo,total:aulas.length,aulas:aulas.map(function(a){return a.id;}),
+        min:c.duracao_min||Math.round(aulas.reduce(function(s,a){return s+(a.duracao_seg||0);},0)/60)
+      };
+    });
+    certEstado.certs=rs[2].data||[];
+
+    var sel=document.getElementById('cert-aluno');
+    if(!certEstado.alunos.some(function(a){return a.id===certEstado.aluno;})){
+      certEstado.aluno=(eu&&certEstado.alunos.some(function(a){return a.id===eu.id;}))?eu.id:((certEstado.alunos[0]||{}).id||'');
+    }
+    sel.innerHTML=certEstado.alunos.map(function(a){
+      return '<option value="'+a.id+'"'+(a.id===certEstado.aluno?' selected':'')+'>'+esc(a.nome||'Aluno sem nome')+(a.papel==='admin'?' (admin)':'')+'</option>';
+    }).join('')||'<option value="">Nenhum aluno cadastrado</option>';
+
+    renderCertificados();
+    carregarProgressoCert();
+  }).catch(falha);
+}
+
+function carregarProgressoCert(){
+  var sel=document.getElementById('cert-aluno');
+  var id=sel&&sel.value;
+  certEstado.progresso={};
+  if(!id){renderCertificados();return;}
+  certEstado.aluno=id;
+  db().from('aulas_concluidas').select('aula_id').eq('usuario_id',id).then(function(r){
+    if(r.error)return falha(r.error);
+    (r.data||[]).forEach(function(x){certEstado.progresso[x.aula_id]=true;});
+    renderCertificados();
+  });
+}
+
+function renderCertificados(){
+  var aluno=certEstado.aluno;
+  var tb=document.getElementById('tb-cert-cursos');
+  if(tb){
+    tb.innerHTML=certEstado.cursos.map(function(c){
+      var feitas=c.aulas.filter(function(a){return certEstado.progresso[a];}).length;
+      var pct=c.total?Math.round(feitas/c.total*100):0;
+      var cert=certEstado.certs.filter(function(x){
+        return x.tipo==='curso'&&x.curso_id===c.id&&x.usuario_id===aluno;
+      })[0];
+      return '<tr><td><b>'+esc(c.titulo)+'</b></td>'+
+        '<td>'+c.total+'</td>'+
+        '<td><div style="display:flex;align-items:center;gap:8px;min-width:150px"><div class="barra" style="flex:1;height:5px"><i style="width:'+pct+'%"></i></div><span style="font-size:11px;color:var(--mut)">'+feitas+'/'+c.total+' · '+pct+'%</span></div></td>'+
+        '<td>'+(cert?'<span style="font-family:ui-monospace,monospace;font-size:11px;color:#e8c877">'+esc(cert.codigo)+'</span>':'<span style="color:var(--mut);font-size:11.5px">não emitido</span>')+'</td>'+
+        '<td><button class="acao mini" type="button" data-cert-curso="'+c.id+'">Baixar PDF</button></td></tr>';
+    }).join('')||'<tr><td colspan="5" style="color:var(--mut)">Nenhum curso cadastrado.</td></tr>';
+  }
+
+  var tbe=document.getElementById('tb-cert-emitidos');
+  if(tbe){
+    tbe.innerHTML=certEstado.certs.map(function(x){
+      var dono=certEstado.alunos.filter(function(a){return a.id===x.usuario_id;})[0]||{};
+      return '<tr><td>'+esc(x.nome_aluno||dono.nome||'Aluno')+'</td>'+
+        '<td>'+(x.tipo==='geral'?'Geral AI Edu':'Curso')+'</td>'+
+        '<td>'+esc(x.curso_titulo||'—')+'</td>'+
+        '<td style="font-family:ui-monospace,monospace;font-size:11px;color:#e8c877">'+esc(x.codigo)+'</td>'+
+        '<td>'+(x.emitido_em?new Date(x.emitido_em).toLocaleDateString('pt-BR'):'—')+'</td>'+
+        '<td><button class="acao mini" type="button" data-cert-emitido="'+x.id+'">Baixar PDF</button></td></tr>';
+    }).join('')||'<tr><td colspan="6" style="color:var(--mut)">Nenhum certificado emitido ainda.</td></tr>';
+  }
+}
+
+function baixarCertificado(tipo,curso,existente){
+  if(!window.CertificadoPDF)return falha(new Error('Gerador de PDF não carregou.'));
+  var alunoId=certEstado.aluno;
+  var aluno=certEstado.alunos.filter(function(a){return a.id===alunoId;})[0]||{};
+  var p;
+  if(existente){
+    p=Promise.resolve(existente);
+  }else if(tipo==='geral'){
+    p=db().rpc('emitir_certificado_geral_para',{p_usuario:alunoId}).then(function(r){if(r.error)throw r.error;return r.data;});
+  }else{
+    p=db().rpc('emitir_certificado_para',{p_usuario:alunoId,p_curso:curso.id}).then(function(r){if(r.error)throw r.error;return r.data;});
+  }
+  p.then(function(cert){
+    if(!cert)throw new Error('Certificado indisponível.');
+    return window.CertificadoPDF.baixar({
+      variante:tipo==='geral'?'geral':'curso',
+      aluno:cert.nome_aluno||aluno.nome||'Aluno AI Edu',
+      curso:cert.curso_titulo||(curso?curso.titulo:''),
+      cargaHoraria:window.CertificadoPDF.duracao(cert.carga_horaria_min||(curso?curso.min:0)),
+      codigo:cert.codigo,
+      data:window.CertificadoPDF.dataLonga(new Date(cert.emitido_em||Date.now())),
+      totalAulas:cert.aulas_total,
+      resumo:cert.resumo
+    });
+  }).then(function(){
+    msg('Certificado gerado em PDF.');
+    certificados();
+  }).catch(falha);
+}
+
+(function(){
+  var painel=document.getElementById('p-certificados');
+  if(!painel)return;
+  painel.addEventListener('click',function(e){
+    var b=e.target.closest('[data-cert-curso]');
+    if(b){
+      var c=certEstado.cursos.filter(function(x){return x.id===b.getAttribute('data-cert-curso');})[0];
+      if(c)baixarCertificado('curso',c);
+      return;
+    }
+    var x=e.target.closest('[data-cert-emitido]');
+    if(x){
+      var cert=certEstado.certs.filter(function(k){return k.id===x.getAttribute('data-cert-emitido');})[0];
+      if(cert)baixarCertificado(cert.tipo==='geral'?'geral':'curso',null,cert);
+    }
+  });
+  var sel=document.getElementById('cert-aluno');
+  if(sel)sel.addEventListener('change',carregarProgressoCert);
+  var g=document.getElementById('btn-cert-geral');
+  if(g)g.addEventListener('click',function(){baixarCertificado('geral',null);});
+})();
 
 /* ---------- restaurar painel pela URL ---------- */
 var inicial=(location.hash||'#geral').replace('#','');
