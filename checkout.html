@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout — AI Edu</title>
+<meta name="description" content="Finalize seu acesso vitalício à AI Edu: dados, pagamento por PIX e liberação do acesso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07040c;--bar:#050308;--card:rgba(20,9,27,.94);--card2:rgba(32,14,40,.9);
+  --laranja:#ff7a18;--magenta:#ff2d8a;--roxo:#a23cff;--pri:#c026d3;
+  --grad:linear-gradient(110deg,#ff7a18,#ff2d8a 48%,#a23cff);
+  --txt:#f3eef8;--sub:#d9cfe3;--mut:#c3b6d1;--borda:rgba(200,140,255,.18);--borda-forte:rgba(200,140,255,.42);
+  --raio:16px;--sombra:0 24px 60px rgba(0,0,0,.55);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 480px at 50% -180px,#2a0b3d 0%,#0e0616 55%,#07040c 100%)}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:'Sora',sans-serif;color:#fff;letter-spacing:-.4px}
+:focus-visible{outline:2px solid #d9a4ff;outline-offset:2px;border-radius:8px}
+img{max-width:100%;display:block}
+
+.topo{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 28px;border-bottom:1px solid rgba(200,140,255,.10);background:rgba(5,3,8,.7);backdrop-filter:blur(14px)}
+.topo img{height:38px;width:auto}
+.topo a{font-size:13px;color:var(--sub);display:inline-flex;align-items:center;gap:6px}
+.topo a:hover{color:#fff}
+
+.palco{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:44px 24px 72px;display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:920px){.palco{grid-template-columns:1fr;padding:28px 16px 56px;gap:18px}.topo{padding:14px 16px}.topo img{height:32px}}
+
+.trilha{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#a08ab4}
+.trilha b{color:#fff;font-weight:600}
+.trilha span{flex:1;max-width:54px;height:1px;background:linear-gradient(90deg,rgba(255,122,24,.7),rgba(162,60,255,.1))}
+
+.resumo{position:relative;padding:26px;border-radius:var(--raio);border:1px solid transparent;background:linear-gradient(var(--card2),var(--card)) padding-box,var(--grad) border-box;box-shadow:var(--sombra)}
+.resumo .selo{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#ffd0a8;border:1px solid rgba(255,122,24,.4);background:rgba(255,122,24,.10);padding:5px 10px;border-radius:999px;margin-bottom:18px}
+.resumo h2{font-size:22px;line-height:1.2;margin-bottom:6px}
+.resumo .tipo{font-size:12px;color:var(--mut);margin-bottom:20px}
+.preco{display:flex;align-items:flex-end;gap:8px;padding-bottom:18px;border-bottom:1px solid rgba(200,140,255,.14);margin-bottom:18px}
+.preco strong{font-family:'Sora',sans-serif;font-size:40px;line-height:1;color:#fff}
+.preco small{font-size:12.5px;color:var(--mut);padding-bottom:5px}
+.resumo ul{list-style:none;display:grid;gap:11px;font-size:13px;color:var(--sub)}
+.resumo li{display:flex;gap:9px;align-items:flex-start;line-height:1.45}
+.resumo li::before{content:"✓";flex:0 0 18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#0b0410;background:var(--grad);margin-top:1px;font-weight:700}
+.resumo .garantia{margin-top:20px;padding-top:16px;border-top:1px solid rgba(200,140,255,.14);font-size:12px;color:var(--mut);line-height:1.55}
+.resumo .garantia b{color:#fff}
+
+.caixa{background:linear-gradient(180deg,var(--card),rgba(14,6,18,.96));border:1px solid var(--borda);border-radius:var(--raio);padding:28px;box-shadow:var(--sombra)}
+.caixa h2{font-size:20px;margin-bottom:6px}
+.caixa .sub{font-size:13px;color:var(--mut);line-height:1.55;margin-bottom:22px}
+.form{display:grid;gap:15px}
+.linha{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+@media (max-width:520px){.linha{grid-template-columns:1fr}.caixa{padding:20px}.resumo{padding:20px}}
+.campo label{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#b9a5c9;margin-bottom:6px}
+.campo input{width:100%;padding:13px 14px;border-radius:11px;border:1px solid var(--borda);background:rgba(8,3,12,.75);color:#fff;font-size:14px;transition:border-color .18s,box-shadow .18s}
+.campo input::placeholder{color:#6e5c7d}
+.campo input:hover{border-color:var(--borda-forte)}
+.campo input:focus{outline:none;border-color:rgba(255,122,24,.7);box-shadow:0 0 0 3px rgba(255,122,24,.14)}
+.campo .dica{font-size:11px;color:#8f7ba1;margin-top:5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:15px 20px;border:0;border-radius:12px;font:600 14.5px/1 'Inter',sans-serif;color:#12040f;background:var(--grad);box-shadow:0 14px 30px -12px rgba(255,45,138,.75);cursor:pointer;transition:transform .16s,filter .16s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn[disabled]{opacity:.6;cursor:wait;transform:none}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--borda-forte);box-shadow:none}
+.btn.ghost:hover{background:rgba(162,60,255,.10)}
+.micro{font-size:11.5px;color:#8f7ba1;text-align:center;line-height:1.5}
+.erro{margin-top:14px;padding:12px 14px;border-radius:11px;border:1px solid rgba(255,90,120,.45);background:rgba(255,60,90,.10);color:#ffc5ce;font-size:12.5px;line-height:1.5}
+.erro[hidden]{display:none}
+
+.estado{display:grid;gap:14px}
+.estado[hidden]{display:none}
+.esqueleto{display:grid;gap:12px}
+.esqueleto i{display:block;height:14px;border-radius:8px;background:linear-gradient(90deg,rgba(200,140,255,.08),rgba(200,140,255,.20),rgba(200,140,255,.08));background-size:200% 100%;animation:brilho 1.3s linear infinite}
+.esqueleto i:nth-child(1){width:55%}.esqueleto i:nth-child(2){width:90%}.esqueleto i:nth-child(3){width:72%}
+@keyframes brilho{to{background-position:-200% 0}}
+.centro{text-align:center;display:grid;gap:12px;justify-items:center}
+.check{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#0b0410;background:var(--grad);box-shadow:0 0 34px rgba(255,45,138,.45)}
+.numero{font-family:'Sora',sans-serif;font-size:19px;color:#fff;letter-spacing:.06em}
+.pix{display:grid;gap:10px;padding:16px;border-radius:13px;border:1px dashed rgba(255,122,24,.5);background:rgba(255,122,24,.06);text-align:left;width:100%}
+.pix .rot{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#ffc08d}
+.pix .chave{font-family:ui-monospace,'SFMono-Regular',Menlo,monospace;font-size:13px;color:#fff;word-break:break-all;line-height:1.5}
+.passos{list-style:none;display:grid;gap:8px;font-size:12.5px;color:var(--mut);text-align:left;width:100%}
+.passos li{display:flex;gap:8px}
+.passos li b{color:#fff;flex:0 0 auto}
+.passos li::before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:var(--grad);margin-top:7px}
+
+dialog.pop{width:min(920px,94vw);height:min(760px,88vh);padding:0;border:1px solid var(--borda-forte);border-radius:18px;background:#0b0510;color:var(--txt);box-shadow:0 40px 90px rgba(0,0,0,.7)}
+dialog.pop::backdrop{background:rgba(4,1,7,.82);backdrop-filter:blur(6px)}
+.pop-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--borda);font-size:12.5px;color:var(--mut)}
+.pop-topo button{background:transparent;border:1px solid var(--borda);border-radius:9px;color:var(--txt);padding:7px 12px;cursor:pointer}
+.pop iframe{width:100%;height:calc(100% - 51px);border:0;background:#fff}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <a href="/" aria-label="AI Edu — página principal"><img src="assets/logo-aiedu.png" alt="AI Edu"></a>
+  <a href="/">← Voltar ao site</a>
+</header>
+
+<main class="palco">
+  <nav class="trilha" aria-label="Etapas da compra"><b>1 · Seus dados</b><span></span>2 · Pagamento<span></span>3 · Acesso</nav>
+
+  <aside class="resumo" aria-labelledby="resumo-titulo">
+    <p class="selo">Acesso vitalício</p>
+    <h2 id="resumo-titulo">Plano <span id="r-nome">Vitalício</span> AI Edu</h2>
+    <p class="tipo">Pagamento único · sem mensalidade</p>
+    <div class="preco"><strong id="r-preco">R$ 497</strong><small id="r-parc">ou 12x de R$ 48,63</small></div>
+    <ul>
+      <li>Todos os cursos, trilhas e workshops ao vivo</li>
+      <li>Skills, prompts e ferramentas de IA liberadas</li>
+      <li>Certificados de curso e certificado geral AI Edu</li>
+      <li>Comunidade, squads e suporte no chat</li>
+      <li>Atualizações e novos lançamentos sem custo</li>
+    </ul>
+    <p class="garantia"><b id="r-garantia">7 dias de garantia.</b> Se não fizer sentido para você, devolvemos o valor integral.</p>
+  </aside>
+
+  <section class="caixa" aria-labelledby="checkout-titulo">
+    <h2 id="checkout-titulo">Finalizar compra</h2>
+    <p class="sub">Preencha seus dados. O certificado sai com o nome completo que você informar aqui.</p>
+
+    <div class="estado" id="st-carregando" aria-live="polite">
+      <div class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="micro">Carregando as condições do plano…</p>
+    </div>
+
+    <div class="estado" id="st-erro" hidden role="alert">
+      <p class="erro" id="erro-texto"></p>
+      <button class="btn ghost" type="button" id="btn-tentar">Tentar de novo</button>
+    </div>
+
+    <form class="estado form" id="form-checkout" hidden novalidate>
+      <div class="campo">
+        <label for="f-nome">Nome completo</label>
+        <input id="f-nome" name="nome" type="text" autocomplete="name" required minlength="5" maxlength="90" placeholder="Como está no seu documento">
+        <p class="dica">Esse nome vai no seu certificado.</p>
+      </div>
+      <div class="campo">
+        <label for="f-email">E-mail</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="voce@email.com">
+        <p class="dica">É por ele que liberamos o acesso.</p>
+      </div>
+      <div class="linha">
+        <div class="campo">
+          <label for="f-cpf">CPF <span style="text-transform:none;letter-spacing:0;color:#7f6b90">(opcional)</span></label>
+          <input id="f-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00">
+        </div>
+        <div class="campo">
+          <label for="f-tel">WhatsApp <span style="text-transform:none;letter-spacing:0;color:#7f6b90">(opcional)</span></label>
+          <input id="f-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(11) 90000-0000">
+        </div>
+      </div>
+      <button class="btn" type="submit" id="btn-pagar">Gerar pagamento PIX</button>
+      <p class="micro" id="form-nota">Pagamento processado com segurança. Nenhum dado de cartão é pedido nesta etapa.</p>
+      <p class="erro" id="form-erro" hidden role="alert"></p>
+    </form>
+
+    <div class="estado" id="st-sucesso" hidden aria-live="polite">
+      <div class="centro">
+        <div class="check" aria-hidden="true">✓</div>
+        <h3 style="font-size:19px">Pedido aberto</h3>
+        <p class="micro" style="max-width:380px">Guarde o código abaixo. O acesso é liberado assim que o pagamento é confirmado.</p>
+      </div>
+      <p class="numero centro" id="s-ref">—</p>
+      <div class="pix" id="s-pix">
+        <span class="rot">Chave PIX para o pagamento</span>
+        <span class="chave" id="s-chave">—</span>
+        <button class="btn ghost" type="button" id="btn-copiar">Copiar chave PIX</button>
+      </div>
+      <p class="micro" id="s-valor"></p>
+      <ol class="passos">
+        <li><b>1.</b> Pague o valor do plano na chave PIX acima.</li>
+        <li><b>2.</b> Envie o comprovante no <a href="/suporte" style="color:#ffb46b;text-decoration:underline">Suporte Chat</a> informando o código do pedido.</li>
+        <li><b>3.</b> Confirmamos e liberamos seu acesso vitalício no mesmo e-mail.</li>
+      </ol>
+      <a class="btn ghost" href="/dashboard">Ir para a área do aluno</a>
+    </div>
+  </section>
+</main>
+
+<script src="assets/config.js"></script>
+<script>
+(function(){
+  'use strict';
+  var cfg=window.NEXORA_CONFIG||{};
+  var plano={preco:497,parcelas:'12x R$ 48,63',garantia_dias:7,nome:'Vitalício'};
+  var gateway={modo:'interno',provedor:'pix',chave_publica:'',pix_nome:'',link_pagamento:''};
+
+  var $=function(id){return document.getElementById(id);};
+  function mostrar(id){
+    ['st-carregando','st-erro','form-checkout','st-sucesso'].forEach(function(k){
+      var el=$(k);if(el)el.hidden=(k!==id);
+    });
+  }
+  function falhar(t){
+    $('erro-texto').textContent=t||'Não foi possível carregar o checkout.';
+    mostrar('st-erro');
+  }
+  function dinheiro(v){return 'R$ '+Number(v||0).toFixed(2).replace('.',',');}
+
+  function api(caminho,corpo){
+    return fetch(cfg.url+'/rest/v1/'+caminho,{
+      method:'POST',
+      headers:{apikey:cfg.anonKey,Authorization:'Bearer '+cfg.anonKey,'Content-Type':'application/json'},
+      body:JSON.stringify(corpo||{})
+    }).then(function(r){
+      return r.text().then(function(t){
+        var d=null;try{d=JSON.parse(t);}catch(e){}
+        if(!r.ok)throw new Error((d&&(d.message||d.hint||d.error_description))||t||('Falha '+r.status));
+        return d;
+      });
+    });
+  }
+
+  function carregar(){
+    mostrar('st-carregando');
+    if(!cfg.url||!cfg.anonKey){falhar('Configuração do Supabase ausente em assets/config.js.');return;}
+    var ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+    var t=setTimeout(function(){if(ctrl)ctrl.abort();},12000);
+    fetch(cfg.url+'/rest/v1/rpc/portal_gateway',{
+      method:'POST',signal:ctrl?ctrl.signal:undefined,
+      headers:{apikey:cfg.anonKey,Authorization:'Bearer '+cfg.anonKey,'Content-Type':'application/json'},
+      body:'{}'
+    }).then(function(r){
+      if(!r.ok)throw new Error('Gateway indisponível ('+r.status+')');
+      return r.json();
+    }).then(function(g){
+      clearTimeout(t);
+      if(g&&typeof g==='object'){
+        if(g.preco!=null)plano.preco=g.preco;
+        if(g.parcelas)plano.parcelas=g.parcelas;
+        if(g.garantia_dias!=null)plano.garantia_dias=g.garantia_dias;
+        if(g.nome_plano)plano.nome=g.nome_plano;
+        gateway.modo=g.modo||'interno';
+        gateway.url_externa=g.url_externa||'';
+        gateway.provedor=g.provedor||'pix';
+        gateway.chave_publica=g.chave_publica||'';
+        gateway.pix_nome=g.pix_nome||'';
+        gateway.link_pagamento=g.link_pagamento||'';
+      }
+      pintar();
+      if(gateway.modo==='externo'&&gateway.url_externa){
+        window.location.replace(gateway.url_externa);
+        return;
+      }
+      if(g&&g.vendas_abertas===false){
+        falhar('As vendas estão pausadas neste momento. Volte em breve ou fale com o suporte.');
+        return;
+      }
+      mostrar('form-checkout');
+      $('f-nome').focus();
+    }).catch(function(e){
+      clearTimeout(t);
+      falhar(e&&e.message?('Não foi possível abrir o checkout: '+e.message):'Não foi possível abrir o checkout.');
+    });
+  }
+
+  function pintar(){
+    $('r-nome').textContent=plano.nome;
+    $('r-preco').textContent=dinheiro(plano.preco);
+    $('r-parc').textContent=plano.parcelas?('ou '+plano.parcelas):'';
+    $('r-garantia').textContent=plano.garantia_dias+' dias de garantia.';
+    $('btn-pagar').textContent=gateway.provedor==='pix'?'Gerar pagamento PIX':'Ir para o pagamento';
+    var nota=$('form-nota');
+    if(gateway.provedor!=='pix'){
+      nota.textContent='Provedor selecionado: '+gateway.provedor+'. Se o pagamento online ainda não estiver ativo, o pedido fica registrado e o suporte envia o link.';
+    }
+  }
+
+  $('form-checkout').addEventListener('submit',function(e){
+    e.preventDefault();
+    var erro=$('form-erro');
+    erro.hidden=true;
+    var nome=$('f-nome').value.replace(/\s+/g,' ').trim();
+    var email=$('f-email').value.trim();
+    if(nome.split(' ').filter(Boolean).length<2||nome.length<5){
+      erro.textContent='Informe seu nome completo (nome e sobrenome) — ele sai no certificado.';erro.hidden=false;$('f-nome').focus();return;
+    }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){
+      erro.textContent='Informe um e-mail válido para liberarmos o acesso.';erro.hidden=false;$('f-email').focus();return;
+    }
+    var btn=$('btn-pagar');btn.disabled=true;var rotulo=btn.textContent;btn.textContent='Gerando pedido…';
+    api('rpc/criar_pedido',{p_nome:nome,p_email:email,p_cpf:$('f-cpf').value.trim()||null,p_telefone:$('f-tel').value.trim()||null})
+      .then(function(p){
+        mostrar('st-sucesso');
+        $('s-ref').textContent='Pedido '+((p&&p.referencia)||'—');
+        $('s-valor').textContent='Valor: '+dinheiro((p&&p.valor)||plano.preco);
+        var chave=gateway.chave_publica||'';
+        $('s-chave').textContent=chave||'O suporte envia a chave PIX no chat.';
+        $('s-pix').hidden=!chave;
+        $('s-pix').style.display=chave?'':'none';
+        if(!chave&&gateway.link_pagamento){
+          $('s-pix').hidden=false;$('s-pix').style.display='';
+          $('s-chave').innerHTML='<a href="'+gateway.link_pagamento.replace(/"/g,'&quot;')+'" target="_blank" rel="noopener" style="color:#ffb46b">Abrir o link de pagamento</a>';
+        }
+        document.title='Pedido aberto — AI Edu';
+      })
+      .catch(function(err){
+        erro.textContent=(err&&err.message?err.message:'Não foi possível gerar o pedido.')+'';erro.hidden=false;
+      })
+      .then(function(){btn.disabled=false;btn.textContent=rotulo;});
+  });
+
+  $('btn-copiar').addEventListener('click',function(){
+    var txt=$('s-chave').textContent||'';
+    var fim=function(ok){$('btn-copiar').textContent=ok?'Chave copiada':'Selecione e copie a chave';setTimeout(function(){$('btn-copiar').textContent='Copiar chave PIX';},2200);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){fim(true);},function(){fim(false);});
+    }else{fim(false);}
+  });
+
+  $('btn-tentar').addEventListener('click',carregar);
+
+  ['f-cpf'].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.addEventListener('input',function(){
+      var d=el.value.replace(/\D/g,'').slice(0,11);
+      el.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+    });
+  });
+  $('f-tel').addEventListener('input',function(e){
+    var d=e.target.value.replace(/\D/g,'').slice(0,11);
+    e.target.value=d.length>10?d.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3'):d.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3').replace(/-$/,'');
+  });
+
+  carregar();
+})();
+</script>
+</body>
+</html>

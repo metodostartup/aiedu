@@ -128,6 +128,19 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
   .admin-side-backdrop.on{display:block}
 }
 .select-papel{background:rgba(10,4,14,.55);border:1px solid var(--borda);border-radius:8px;color:var(--txt);padding:5px 8px;font:inherit;font-size:12px}
+.gw-modos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.gw-modo{display:flex;gap:11px;align-items:flex-start;padding:14px 16px;border:1px solid var(--borda);border-radius:12px;background:rgba(255,255,255,.02);cursor:pointer;transition:border-color .18s,background .18s}
+.gw-modo:hover{border-color:rgba(162,60,255,.5)}
+.gw-modo:has(input:checked){border-color:rgba(255,122,24,.65);background:linear-gradient(135deg,rgba(255,122,24,.10),rgba(162,60,255,.10));box-shadow:0 0 0 1px rgba(255,122,24,.18) inset}
+.gw-modo:focus-within{outline:2px solid #ffb46b;outline-offset:2px}
+.gw-modo input{margin-top:3px;accent-color:#ff7a18}
+.gw-modo span{display:block;font-size:12.5px;line-height:1.55;color:var(--mut)}
+.gw-modo b{display:block;font-size:13.5px;color:var(--txt);margin-bottom:3px}
+.gw-modo em{font-style:normal}
+#tb-pedidos td{font-size:12.5px;vertical-align:top}
+#tb-pedidos .acao{padding:5px 9px;font-size:11px}
+#tb-pedidos .st{font-weight:700;text-transform:capitalize}
+@media (max-width:520px){.gw-modo{padding:12px}}
 </style>
 </head>
 <body data-pagina="admin.html">
@@ -161,6 +174,8 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
         <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M17 3.5a4 4 0 0 1 0 7.7M22 21v-1a7 7 0 0 0-4-6.3"/></svg>Usuários</a>
       <a class="sitem" data-p="pagamentos" href="#pagamentos" role="button" tabindex="0">
         <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Pagamentos</a>
+      <a class="sitem" data-p="gateway" href="#gateway" role="button" tabindex="0">
+        <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM9 14h6v6H9z"/><path d="M7 10v2h10v-2M12 12v2"/></svg>Gateway</a>
       <div class="slabel">Atalhos</div>
       <a class="sitem" href="/"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>Ver site</a>
       <a class="sitem" href="/dashboard"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Área do aluno</a>
@@ -482,13 +497,53 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
       </div>
       <div class="cartao">
         <h3>Recebimento</h3>
-        <form id="form-pagamento" class="grade">
-          <div class="campo"><label for="pg-metodo">Método</label>
-            <select id="pg-metodo"><option value="pix">PIX</option><option value="checkout">Link de checkout</option><option value="ambos">PIX + checkout</option></select></div>
-          <div class="campo"><label for="pg-pix">Chave PIX</label><input id="pg-pix" maxlength="80"></div>
-          <div class="campo"><label for="pg-checkout">Link do checkout</label><input id="pg-checkout" type="url" placeholder="https://…"></div>
-          <button class="acao fim" type="submit">Salvar recebimento</button>
+        <p style="font-size:12.5px;color:var(--mut);line-height:1.6;max-width:620px">O modo de cobrança, a chave PIX, as credenciais do provedor e o link de checkout externo agora ficam no menu <b>Gateway</b>, junto com a lista de pedidos. Aqui você define só o preço e o que aparece na página de vendas.</p>
+        <button class="acao" type="button" data-ir-gateway style="margin-top:12px">Abrir Gateway</button>
+      </div>
+    </section>
+
+    <!-- GATEWAY -->
+    <section class="painel" id="p-gateway">
+      <div class="pagehead"><div><h1>Gateway de pagamento</h1><p>Define o que acontece quando o lead clica no plano na página principal.</p></div></div>
+      <div class="cartao">
+        <h3>Modo de checkout</h3>
+        <form id="form-gateway">
+          <div class="gw-modos" role="radiogroup" aria-label="Modo de checkout">
+            <label class="gw-modo"><input type="radio" name="gw-modo" id="gw-modo-interno" value="interno" checked><span><b>Checkout interno</b><em>Cobrança dentro da plataforma: o lead preenche os dados, recebe o PIX e o pedido cai na lista abaixo.</em></span></label>
+            <label class="gw-modo"><input type="radio" name="gw-modo" id="gw-modo-externo" value="externo"><span><b>Checkout externo</b><em>O botão do plano abre um popup com o seu link de checkout (Hotmart, Kiwify, Eduzz e afins).</em></span></label>
+          </div>
+          <div class="grade" style="margin-top:16px">
+            <div class="campo" id="gw-externo-wrap" style="grid-column:1/-1" hidden>
+              <label for="gw-url">Link do checkout externo</label>
+              <input id="gw-url" type="url" placeholder="https://pay.hotmart.com/…" maxlength="400" inputmode="url">
+              <p style="font-size:11.5px;color:var(--mut);margin:6px 0 0">Precisa começar com https://. O popup abre sobre a página principal, sem tirar o lead do site.</p>
+            </div>
+            <div class="campo" id="gw-interno-wrap" style="grid-column:1/-1;display:none">
+              <div class="grade">
+                <div class="campo"><label for="gw-provedor">Provedor</label>
+                  <select id="gw-provedor">
+                    <option value="pix">PIX manual (ativo)</option>
+                    <option value="mercadopago">Mercado Pago (em integração)</option>
+                    <option value="stripe">Stripe (em integração)</option>
+                    <option value="pagseguro">PagSeguro (em integração)</option>
+                    <option value="asaas">Asaas (em integração)</option>
+                  </select>
+                </div>
+                <div class="campo"><label for="gw-pix-nome">Nome do recebedor (PIX)</label><input id="gw-pix-nome" maxlength="60" placeholder="Leo Silva"></div>
+                <div class="campo"><label for="gw-pix-cidade">Cidade (PIX)</label><input id="gw-pix-cidade" maxlength="40" placeholder="SÃO PAULO"></div>
+                <div class="campo" style="grid-column:1/-1"><label for="gw-chave-publica">Chave PIX ou public key</label><input id="gw-chave-publica" maxlength="200" placeholder="e-mail, telefone, CPF/CNPJ ou chave aleatória"></div>
+                <div class="campo" style="grid-column:1/-1"><label for="gw-chave-secreta">Chave secreta / access token</label><input id="gw-chave-secreta" type="password" autocomplete="new-password" maxlength="300" placeholder="guardada só para o admin"><p style="font-size:11.5px;color:var(--mut);margin:6px 0 0">Fica no banco com acesso restrito ao admin. É usada quando a cobrança online do provedor for ligada.</p></div>
+                <div class="campo" style="grid-column:1/-1"><label for="gw-link">Link de pagamento do provedor (opcional)</label><input id="gw-link" type="url" maxlength="400" placeholder="https://…"></div>
+              </div>
+            </div>
+            <button class="acao fim" type="submit" style="grid-column:1/-1">Salvar gateway</button>
+          </div>
         </form>
+        <p id="gw-aviso" style="font-size:11.5px;color:var(--mut);margin:12px 0 0;max-width:680px"></p>
+      </div>
+      <div class="cartao rolagem">
+        <h3>Pedidos</h3>
+        <table><thead><tr><th>Data</th><th>Ref.</th><th>Cliente</th><th>Contato</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody id="tb-pedidos"></tbody></table>
       </div>
     </section>
   </main>
@@ -598,7 +653,7 @@ document.getElementById('admin-backdrop').addEventListener('click',function(){
 });
 
 /* ---------- visão geral ---------- */
-function carregarTudo(){visao();cursos();skills();prompts();ferramentas();parceiros();afiliados();suporte();usuarios();pagamentos();certificados();}
+function carregarTudo(){visao();cursos();skills();prompts();ferramentas();parceiros();afiliados();suporte();usuarios();pagamentos();gateway();certificados();}
 function visao(){
   Promise.all([
     db().from('cursos').select('id',{count:'exact',head:true}),
@@ -1333,19 +1388,15 @@ document.getElementById('tb-usuarios').addEventListener('click',function(e){
 
 /* ============ PAGAMENTOS ============ */
 function pagamentos(){
-  db().from('configuracoes').select('*').in('chave',['plano','pagamento']).then(function(r){
+  db().from('configuracoes').select('*').eq('chave','plano').then(function(r){
     if(r.error)return falha(r.error);
-    r.data.forEach(function(c){
+    (r.data||[]).forEach(function(c){
       var v=c.valor||{};
-      if(c.chave==='plano'){
-        set('pl-nome',v.nome||'Vitalício');set('pl-preco',v.preco!=null?v.preco:497);
-        set('pl-parcelas',v.parcelas||'');set('pl-garantia',v.garantia_dias!=null?v.garantia_dias:7);
-        document.getElementById('pl-ativo').checked=v.ativo!==false;
-      } else {
-        set('pg-metodo',v.metodo||'pix');set('pg-pix',v.chave_pix||'');set('pg-checkout',v.link_checkout||'');
-      }
+      set('pl-nome',v.nome||'Vitalício');set('pl-preco',v.preco!=null?v.preco:497);
+      set('pl-parcelas',v.parcelas||'');set('pl-garantia',v.garantia_dias!=null?v.garantia_dias:7);
+      document.getElementById('pl-ativo').checked=v.ativo!==false;
     });
-  });
+  }).catch(falha);
 }
 document.getElementById('form-plano').addEventListener('submit',function(e){
   e.preventDefault();
@@ -1354,13 +1405,102 @@ document.getElementById('form-plano').addEventListener('submit',function(e){
   db().from('configuracoes').upsert({chave:'plano',valor:v,atualizado_em:new Date().toISOString()})
     .then(function(r){if(r.error)return falha(r.error);msg('Plano salvo.');});
 });
-document.getElementById('form-pagamento').addEventListener('submit',function(e){
-  e.preventDefault();
-  var v={metodo:val('pg-metodo'),chave_pix:val('pg-pix'),link_checkout:val('pg-checkout'),garantia_dias:+val('pl-garantia')||7};
-  db().from('configuracoes').upsert({chave:'pagamento',valor:v,atualizado_em:new Date().toISOString()})
-    .then(function(r){if(r.error)return falha(r.error);msg('Recebimento salvo.');});
-});
-
+/* ============ GATEWAY ============ */
+var gwPedidos=[];
+function gwModoUI(){
+  var externo=document.getElementById('gw-modo-externo').checked;
+  document.getElementById('gw-externo-wrap').hidden=!externo;
+  document.getElementById('gw-interno-wrap').style.display=externo?'none':'';
+}
+function gateway(){
+  db().from('gateway_config').select('*').eq('id',1).single().then(function(r){
+    if(r.error)return falha(r.error);
+    var g=r.data||{};
+    document.getElementById('gw-modo-'+(g.modo==='externo'?'externo':'interno')).checked=true;
+    set('gw-url',g.url_externa||'');
+    set('gw-provedor',g.provedor||'pix');
+    set('gw-pix-nome',g.pix_nome||'');
+    set('gw-pix-cidade',g.pix_cidade||'');
+    set('gw-chave-publica',g.chave_publica||'');
+    set('gw-chave-secreta',g.chave_secreta||'');
+    set('gw-link',g.link_pagamento||'');
+    gwModoUI();
+    gwAviso(g);
+    return gwPedidosCarregar();
+  }).catch(falha);
+}
+function gwAviso(g){
+  var el=document.getElementById('gw-aviso');if(!el)return;
+  if(g.modo==='externo'&&g.url_externa){
+    el.textContent='Ativo: o botão do plano na página principal abre o checkout externo em popup.';
+  }else if(g.modo==='externo'){
+    el.textContent='Marque externo e salve o link: sem link o botão volta para o checkout interno.';
+  }else if((g.provedor||'pix')==='pix'){
+    el.textContent='Ativo: o plano leva ao checkout interno, com PIX. Os pedidos abertos aparecem na lista abaixo.';
+  }else{
+    el.textContent='Checkout interno com '+g.provedor+': as credenciais ficam salvas; a cobrança automática desse provedor será ligada na integração.';
+  }
+}
+function gwPedidosCarregar(){
+  return db().from('pedidos').select('*').order('criado_em',{ascending:false}).limit(100).then(function(r){
+    if(r.error)return falha(r.error);
+    gwPedidos=r.data||[];
+    var tb=document.getElementById('tb-pedidos');if(!tb)return;
+    if(!gwPedidos.length){
+      tb.innerHTML='<tr><td colspan="7" style="color:var(--mut)">Nenhum pedido ainda. Cada pedido aberto no checkout interno aparece aqui.</td></tr>';
+      return;
+    }
+    tb.innerHTML=gwPedidos.map(function(p){
+      var cor=p.status==='pago'?'#39d98a':p.status==='cancelado'?'#ff6b81':'#ffc861';
+      var acoes=p.status==='pendente'
+        ? '<button class="acao" type="button" data-gw-pago="'+esc(p.id)+'">Marcar pago</button> <button class="acao" type="button" data-gw-cancelar="'+esc(p.id)+'">Cancelar</button>'
+        : '<button class="acao" type="button" data-gw-reabrir="'+esc(p.id)+'">Reabrir</button>';
+      return '<tr><td>'+(p.criado_em?new Date(p.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—')+'</td>'+
+        '<td><b>'+esc(p.referencia||'—')+'</b></td>'+
+        '<td>'+esc(p.nome)+'</td>'+
+        '<td>'+esc(p.email)+(p.telefone?'<br><span style="color:var(--mut)">'+esc(p.telefone)+'</span>':'')+'</td>'+
+        '<td>R$ '+Number(p.valor||0).toFixed(2).replace('.',',')+'</td>'+
+        '<td><span class="st" style="color:'+cor+'">'+esc(p.status)+'</span></td>'+
+        '<td>'+acoes+'</td></tr>';
+    }).join('');
+  }).catch(falha);
+}
+(function(){
+  var f=document.getElementById('form-gateway');if(!f)return;
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var externo=document.getElementById('gw-modo-externo').checked;
+    var url=val('gw-url');
+    if(externo&&!/^https:\/\/[^\s]+$/i.test(url)){msg('Informe o link do checkout externo começando com https://.','erro');return;}
+    if(!externo&&!val('gw-chave-publica')){msg('Informe a chave PIX (ou a public key do provedor) para o checkout interno.','erro');return;}
+    var v={id:1,modo:externo?'externo':'interno',url_externa:url||null,provedor:val('gw-provedor')||'pix',
+      chave_publica:val('gw-chave-publica')||null,chave_secreta:val('gw-chave-secreta')||null,
+      pix_nome:val('gw-pix-nome')||null,pix_cidade:val('gw-pix-cidade')||null,
+      link_pagamento:val('gw-link')||null,atualizado_em:new Date().toISOString()};
+    db().from('gateway_config').upsert(v).then(function(r){
+      if(r.error)return falha(r.error);
+      msg('Gateway salvo.');gwAviso(v);
+    }).catch(falha);
+  });
+  ['gw-modo-interno','gw-modo-externo'].forEach(function(id){
+    document.getElementById(id).addEventListener('change',gwModoUI);
+  });
+  var p=document.getElementById('p-gateway');
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-ir-gateway]'))irPara('gateway');
+  });
+  p.addEventListener('click',function(e){
+    var st=e.target.closest('[data-gw-pago],[data-gw-cancelar],[data-gw-reabrir]');
+    if(!st)return;
+    var id=st.getAttribute('data-gw-pago')||st.getAttribute('data-gw-cancelar')||st.getAttribute('data-gw-reabrir');
+    var novo=st.hasAttribute('data-gw-pago')?'pago':st.hasAttribute('data-gw-cancelar')?'cancelado':'pendente';
+    if(novo==='cancelado'&&!confirm('Cancelar este pedido?'))return;
+    db().from('pedidos').update({status:novo,pago_em:novo==='pago'?new Date().toISOString():null}).eq('id',id).then(function(r){
+      if(r.error)return falha(r.error);
+      msg('Pedido atualizado para '+novo+'.');gwPedidosCarregar();
+    }).catch(falha);
+  });
+})();
 /* ============ CERTIFICADOS ============ */
 var certEstado={alunos:[],cursos:[],certs:[],aluno:'',progresso:{}};
 

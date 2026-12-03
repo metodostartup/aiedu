@@ -12,6 +12,7 @@
     { "source": "/parceiros", "destination": "/parceiros.html" },
     { "source": "/indique-ganhe", "destination": "/indique-ganhe.html" },
     { "source": "/suporte", "destination": "/suporte.html" },
-    { "source": "/ferramentas", "destination": "/aplicativos.html" }
+    { "source": "/ferramentas", "destination": "/aplicativos.html" },
+    { "source": "/checkout", "destination": "/checkout.html" }
   ]
 }
