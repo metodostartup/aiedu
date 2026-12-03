@@ -256,7 +256,7 @@ button.percurso-link:focus-visible{outline:2px solid #a23cff;outline-offset:3px;
         <ul class="percurso-lista" id="percurso-lista">
           <li><i>·</i> Buscando suas trilhas</li>
         </ul>
-        <a class="percurso-link" href="missoes.html">Ver missões e progresso <span aria-hidden="true">→</span></a>
+        <a class="percurso-link" href="/missoes">Ver missões e progresso <span aria-hidden="true">→</span></a>
         <button class="percurso-link" type="button" id="btn-nome">
           <span id="btn-nome-txt">Corrigir nome do certificado</span> <span aria-hidden="true">✎</span>
         </button>
@@ -599,10 +599,10 @@ button.percurso-link:focus-visible{outline:2px solid #a23cff;outline-offset:3px;
       acoes = '<button class="btn-ouro" type="button" data-baixar="' + c.id + '">Baixar PDF</button>' +
               '<button class="btn btn-sec" type="button" data-ver="' + c.id + '">Ver</button>';
     } else if (e === 'vazio') {
-      acoes = '<a class="btn btn-sec" href="curso.html?slug=' + encodeURIComponent(c.slug) + '">Ver trilha</a>';
+      acoes = '<a class="btn btn-sec" href="/curso?slug=' + encodeURIComponent(c.slug) + '">Ver trilha</a>';
     } else {
       acoes = '<button class="btn-ouro" type="button" data-baixar="' + c.id + '" disabled title="Conclua todas as aulas para liberar">Baixar PDF</button>' +
-              '<a class="btn btn-sec" href="curso.html?slug=' + encodeURIComponent(c.slug) + '">' + (c.feitas ? 'Continuar' : 'Começar') + '</a>';
+              '<a class="btn btn-sec" href="/curso?slug=' + encodeURIComponent(c.slug) + '">' + (c.feitas ? 'Continuar' : 'Começar') + '</a>';
     }
 
     var metaCert = cert

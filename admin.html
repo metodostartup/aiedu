@@ -652,7 +652,7 @@ function tipoVideo(u){u=String(u||'');if(!u)return '';if(/youtu\.?be|youtube/.te
 /* ---------- guarda: sessão + papel admin ---------- */
 var eu=null;
 db().auth.getUser().then(function(r){
-  if(!r||!r.data||!r.data.user){location.href='login.html';return Promise.reject('sem sessão');}
+  if(!r||!r.data||!r.data.user){location.href='/login';return Promise.reject('sem sessão');}
   eu=r.data.user;
   return db().from('perfis').select('papel').eq('id',eu.id).single();
 }).then(function(r){
@@ -665,7 +665,7 @@ db().auth.getUser().then(function(r){
   setInterval(function(){ if(document.getElementById('p-suporte').classList.contains('on')) suporte(); }, 10000);
 }).catch(function(){});
 
-document.getElementById('sair').addEventListener('click',function(e){e.preventDefault();db().auth.signOut().then(function(){location.href='login.html';});});
+document.getElementById('sair').addEventListener('click',function(e){e.preventDefault();db().auth.signOut().then(function(){location.href='/login';});});
 
 /* ---------- menu lateral: troca de painel + mobile ---------- */
 function irPara(p){
@@ -845,7 +845,7 @@ function abrirCurso(id){
     if(r.error)return falha(r.error);
     var c=r.data;
     document.getElementById('ec-titulo').textContent=c.titulo;
-    document.getElementById('ec-sub').textContent=c.categoria+' · '+c.nivel+' · /curso.html?id='+c.id;
+    document.getElementById('ec-sub').textContent=c.categoria+' · '+c.nivel+' · /curso?id='+c.id;
     set('e-titulo',c.titulo);set('e-categoria',c.categoria||'Fundamentos de IA');set('e-nivel',c.nivel||'Iniciante');
     set('e-duracao',c.duracao_min||0);set('e-nota',c.nota||0);set('e-autor',c.autor||'');
     set('e-descricao',c.descricao||'');document.getElementById('e-ativo').checked=!!c.ativo;

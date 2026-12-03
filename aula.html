@@ -61,7 +61,7 @@ textarea.notas:focus{border-color:var(--borda-forte)}
       <div><h1 style="font-size:20px" id="aula-titulo">Aula</h1>
       <p id="aula-meta">Carregando…</p></div>
       <div class="acoes">
-        <a class="btn btn-sec" href="cursos.html" id="link-curso">← Voltar ao curso</a>
+        <a class="btn btn-sec" href="/cursos" id="link-curso">← Voltar ao curso</a>
         <button class="btn btn-pri" id="btn-proxima">Próxima aula →</button>
       </div>
     </div>
@@ -242,7 +242,7 @@ textarea.notas:focus{border-color:var(--borda-forte)}
       <li class="aula-item ${a.id===id?'atual':''}${travada?' travada':''}">
         ${travada
           ? `<span class="nome" style="display:flex;align-items:center;gap:9px;flex:1">🔒 ${esc(a.titulo)}</span>`
-          : `<a href="aula.html?id=${a.id}" style="display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;flex:1">
+          : `<a href="/aula?id=${a.id}" style="display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;flex:1">
           <span class="tic ${CONCLUIDAS.has(a.id)?'on':''}">${CONCLUIDAS.has(a.id)?'✓':''}</span>${esc(a.titulo)}
         </a>`}
         <span class="dur">${travada?diasRestantes(a)+'d':durFmt(a.duracao_seg)}</span>
@@ -262,7 +262,7 @@ textarea.notas:focus{border-color:var(--borda-forte)}
         document.title = a.titulo+' | AI Edu';
         document.getElementById('aula-titulo').textContent=a.titulo;
         document.getElementById('aula-meta').innerHTML = esc(a.modulos?a.modulos.titulo:'')+' · <b style="color:var(--txt)">'+esc(curso?curso.titulo:'')+'</b>';
-        if(curso) document.getElementById('link-curso').href='curso.html?id='+curso.id;
+        if(curso) document.getElementById('link-curso').href='/curso?id='+curso.id;
         total=a.duracao_seg||0;
         return carregarInicio(curso?curso.id:null).then(function(inicio){
           INICIO=inicio;
@@ -306,7 +306,7 @@ textarea.notas:focus{border-color:var(--borda-forte)}
   document.getElementById('btn-proxima').addEventListener('click', () => {
     const i = IRMAAS.findIndex(a=>a.id===id);
     const prox = IRMAAS.slice(i+1).find(a=>diasRestantes(a)===0);
-    if(prox) location.href='aula.html?id='+prox.id;
+    if(prox) location.href='/aula?id='+prox.id;
     else if(IRMAAS[i+1]) window.toast('A próxima aula ainda está travada 🔒');
     else window.toast('Esta é a última aula do módulo ✓');
   });

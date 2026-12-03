@@ -25,28 +25,28 @@
   function icones(nome) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONES[nome] || '') + '</svg>'; }
 
   const NAV = [
-    { href:'inicio.html',    ic:'inicio',      t:'Início' },
-    { href:'mais-curtidos.html', ic:'coracao', t:'Mais curtidos' },
+    { href:'/inicio',    ic:'inicio',      t:'Início' },
+    { href:'/mais-curtidos', ic:'coracao', t:'Mais curtidos' },
     { sec:'Bibliotecas' },
-    { href:'cinema.html',    ic:'cinema',      t:'Cursos' },
-    { href:'aplicativos.html', ic:'apps',    t:'Ferramentas' },
-    { href:'presentes.html',  ic:'presente',  t:'Presentes' },
-    { href:'parceiros.html',  ic:'parceiro',   t:'Produtos Parceiros' },
-    { href:'skills.html',    ic:'skills',      t:'Skills' },
-    { href:'squads.html',    ic:'squads',      t:'Squads' },
-    { href:'prompts.html',   ic:'prompts',     t:'Prompts', count:'48' },
-    { href:'mcps.html',      ic:'mcps',        t:'Conexões e MCPs' },
-    { href:'guias.html',     ic:'guias',       t:'Guias e tutoriais' },
-    { href:'plantas.html',   ic:'plantas',     t:'Plantas' },
+    { href:'/cursos',    ic:'cinema',      t:'Cursos' },
+    { href:'/ferramentas', ic:'apps',    t:'Ferramentas' },
+    { href:'/presentes',  ic:'presente',  t:'Presentes' },
+    { href:'/parceiros',  ic:'parceiro',   t:'Produtos Parceiros' },
+    { href:'/skills',    ic:'skills',      t:'Skills' },
+    { href:'/squads',    ic:'squads',      t:'Squads' },
+    { href:'/prompts',   ic:'prompts',     t:'Prompts', count:'48' },
+    { href:'/mcps',      ic:'mcps',        t:'Conexões e MCPs' },
+    { href:'/guias',     ic:'guias',       t:'Guias e tutoriais' },
+    { href:'/plantas',   ic:'plantas',     t:'Plantas' },
     { sec:'Percurso do aluno' },
-    { href:'missoes.html',   ic:'missoes',     t:'Missões e progresso', count:'0/12' },
-    { href:'cursos.html',    ic:'guardados',   t:'Cursos guardados', count:'3' },
-    { href:'certificados.html', ic:'conquistas', t:'Certificados' },
+    { href:'/missoes',   ic:'missoes',     t:'Missões e progresso', count:'0/12' },
+    { href:'/certificados', ic:'conquistas', t:'Certificados' },
     { sec:'Sua conta' },
-    { href:'indique-ganhe.html', ic:'presente', t:'Indique e Ganhe' },
-    { href:'suporte.html',   ic:'chat',        t:'Suporte Chat' },
-    { href:'conquistas.html', ic:'conquistas',  t:'Conquistas' }
+    { href:'/indique-ganhe', ic:'presente', t:'Indique e Ganhe' },
+    { href:'/suporte',   ic:'chat',        t:'Suporte Chat' },
+    { href:'/certificados', ic:'conquistas',  t:'Conquistas' }
   ];
+  function caminho(href) { return String(href || '').replace(/\.html$/, '').replace(/\/$/, '') || '/'; }
 
   function capasSVG(kind, titulo) {
     const G = {
@@ -66,9 +66,9 @@
   /* acesso restrito: sem sessão → volta para o login.
      Roda no 'load' porque layout.js carrega antes do supabase-client.js. */
   window.addEventListener('load', function () {
-    if (!window.db) { location.href = 'login.html'; return; }
+    if (!window.db) { location.href = '/login'; return; }
     window.db.auth.getUser().then(function (r) {
-      if (!r || !r.data || !r.data.user) location.href = 'login.html';
+      if (!r || !r.data || !r.data.user) location.href = '/login';
       else window.db.from('perfis').select('papel').eq('id', r.data.user.id).single().then(function (p) {
         const link = document.getElementById('link-admin');
         if (link) link.hidden = !(p && p.data && p.data.papel === 'admin');
@@ -77,14 +77,14 @@
   });
 
   document.addEventListener('DOMContentLoaded', () => {
-    const ativo = document.body.dataset.pagina;
+    const ativo = caminho(document.body.dataset.pagina || location.pathname);
 
     /* sidebar */
     const side = document.getElementById('sidebar');
     if (side) {
       side.innerHTML = NAV.map(n => n.sec
         ? '<div class="slabel">' + n.sec + '</div>'
-        : '<a class="sitem' + (n.href === ativo ? ' active" aria-current="page' : '') + '" href="' + n.href + '"' + (side.classList.contains('compacta') ? ' data-tip="' + n.t + '"' : '') + '>' + icones(n.ic) + '<span>' + n.t + '</span>' + (n.count ? '<span class="count">' + n.count + '</span>' : '') + '</a>'
+        : '<a class="sitem' + (caminho(n.href) === ativo ? ' active" aria-current="page' : '') + '" href="' + n.href + '"' + (side.classList.contains('compacta') ? ' data-tip="' + n.t + '"' : '') + '>' + icones(n.ic) + '<span>' + n.t + '</span>' + (n.count ? '<span class="count">' + n.count + '</span>' : '') + '</a>'
       ).join('') +
       '<div class="spacer"></div>' +
       '<div class="box-nivel"><svg class="ring" viewBox="0 0 34 34"><circle class="fundo" cx="17" cy="17" r="14"/><circle class="valor" cx="17" cy="17" r="14" stroke-dasharray="88" stroke-dashoffset="78"/></svg><div><b>Nível 1 — Recruta</b><span>Complete 12 missões para subir</span></div></div>';
@@ -97,25 +97,25 @@
       top.innerHTML =
         '<div class="brand">' +
           '<button class="ic-btn menu-hamb" aria-label="Abrir menu">☰</button>' +
-          '<a class="logo-badge" href="inicio.html" aria-label="AI Edu"><img src="assets/logo-aiedu.png" alt="AI Edu" class="logo-img"></a>' +
+          '<a class="logo-badge" href="/inicio" aria-label="AI Edu"><img src="assets/logo-aiedu.png" alt="AI Edu" class="logo-img"></a>' +
           '<span class="onde">/ <em>' + onde + '</em></span>' +
         '</div>' +
         '<label class="busca"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
         '<input type="search" placeholder="Pesquisar cursos, prompts, skills…" aria-label="Pesquisar na plataforma"><span class="kbd">/</span></label>' +
-        '<a class="hbtn-indique" href="indique-ganhe.html" title="Indique e Ganhe"><span aria-hidden="true">🎁</span><b>Indique e Ganhe</b></a>' +
+        '<a class="hbtn-indique" href="/indique-ganhe" title="Indique e Ganhe"><span aria-hidden="true">🎁</span><b>Indique e Ganhe</b></a>' +
         '<div class="userbox">' +
           '<button class="ic-btn" data-menu="menu-notif" aria-label="Notificações">🔔<span class="bola"></span></button>' +
           '<div class="menu-perfil" id="menu-notif"><a href="#">🎉 Nova masterclass amanhã às 19h</a><a href="#">✅ Missão “Assistir a 3 aulas” em progresso</a><a href="#">🏅 Certificado disponível: Fundamentos de IA</a></div>' +
           '<div class="xp-meta"><div class="nivel">Recruta</div><div class="trilha"><i style="width:12%"></i></div><div class="pontos">0 / 100 XP</div></div>' +
           '<button class="avatar" data-menu="menu-perfil" aria-label="Menu do perfil">JM</button>' +
-          '<div class="menu-perfil" id="menu-perfil"><a href="inicio.html">Perfil</a><a href="missoes.html">Meu progresso</a><a href="certificados.html">Certificados</a><a href="login.html">Entrar / Registrar</a><a href="admin.html" id="link-admin" hidden>Admin</a><div class="sep"></div><button>Modo escuro ✓</button><button data-sair>Sair</button></div>' +
+          '<div class="menu-perfil" id="menu-perfil"><a href="/inicio">Perfil</a><a href="/missoes">Meu progresso</a><a href="/certificados">Certificados</a><a href="/login">Entrar / Registrar</a><a href="/admin" id="link-admin" hidden>Admin</a><div class="sep"></div><button>Modo escuro ✓</button><button data-sair>Sair</button></div>' +
         '</div>';
     }
 
     /* sair da conta */
     document.addEventListener('click', (e) => {
       const b = e.target.closest('[data-sair]');
-      if (b && window.db) window.db.auth.signOut().then(() => { location.href = 'login.html'; });
+      if (b && window.db) window.db.auth.signOut().then(() => { location.href = '/login'; });
     });
   });
 })();

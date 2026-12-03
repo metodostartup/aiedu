@@ -36,7 +36,7 @@
 @media(max-width:640px){.banner{height:190px}.banner .info{left:16px;right:16px}.banner .btns{left:16px;right:16px;bottom:16px;justify-content:flex-end}.banner .info{bottom:64px}}
 </style>
 </head>
-<body data-pagina="cinema.html">
+<body data-pagina="cursos.html">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c026d3"/><stop offset="1" stop-color="#a23cff"/></linearGradient>
   <linearGradient id="ceu1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b0f52"/><stop offset=".55" stop-color="#7a1a8f"/><stop offset="1" stop-color="#c026d3"/></linearGradient>
@@ -172,7 +172,7 @@
             const restam = diasRestantes(a);
             const linha = restam > 0
               ? '<span class="travada" data-trava="'+restam+'">🔒 '+esc(a.titulo)+'</span>'
-              : '<a href="aula.html?id='+a.id+'">'+esc(a.titulo)+'</a>';
+              : '<a href="/aula?id='+a.id+'">'+esc(a.titulo)+'</a>';
             return '<div class="aula-linha"><span class="tic '+(done?'on':'')+'" aria-hidden="true">'+(done?'✓':'')+'</span>'+linha+
               '<span class="dur">'+(restam>0 ? '🔒 '+restam+'d' : durFmt(a.duracao_seg))+'</span></div>';
           }).join('') : '<div class="aula-linha"><span class="dur">Sem aulas neste módulo</span></div>')+
@@ -196,7 +196,7 @@
     if(pct>=100 && aulas.length){
       cert.disabled = false;
       cert.textContent = '🏆 Ver certificado';
-      cert.onclick = () => location.href = 'certificados.html';
+      cert.onclick = () => location.href = '/certificados';
     }
   }
 
@@ -234,7 +234,7 @@
 
   document.getElementById('btn-comecar').addEventListener('click', () => {
     const alvo = primeiraLivre();
-    if(alvo) location.href = 'aula.html?id=' + alvo.id;
+    if(alvo) location.href = '/aula?id=' + alvo.id;
     else window.toast('Este curso ainda não tem aulas publicadas.');
   });
   document.getElementById('modulos').addEventListener('click', e => {

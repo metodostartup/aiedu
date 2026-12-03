@@ -178,7 +178,7 @@ function seguir(user){
   btn.textContent='Carregando…'; btn.disabled=true;
   client.from('perfis').select('papel').eq('id', user.id).single()
     .then(function(r){
-      location.href = (r && r.data && r.data.papel==='admin') ? 'admin.html' : 'cinema.html';
+      location.href = (r && r.data && r.data.papel==='admin') ? '/admin' : '/cursos';
     });
 }
 })();
