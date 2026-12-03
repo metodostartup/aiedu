@@ -451,15 +451,11 @@
     }
   }
 
-  function crachaLogo(d, logo, semPlaca) {
-    var cx = 156, cy = 502, w = 124, h = 44, x = cx - w / 2, y = cy - h / 2;
-    if (!semPlaca) {
-      d.caminho(caminhoArredondado(x, y, w, h, 9), COR.fundoTopo, 0, true, 96);
-      d.caminho(caminhoArredondado(x, y, w, h, 9), COR.ouro, 0.9, false, 100);
-      d.caminho(caminhoArredondado(x + 3, y + 3, w - 6, h - 6, 7), COR.ouroClaro, 0.25, false, 45);
-    }
+  function crachaLogo(d, logo, cx, cy, lw) {
     if (!logo) return;
-    var lw = 88, lh = lw * logo.h / logo.w;
+    cx = cx || 421; cy = cy || 505; lw = lw || 140;
+    var lh = lw * logo.h / logo.w;
+    if (lh > 50) { lh = 50; lw = lh * logo.w / logo.h; }
     d.op('q ' + num(lw) + ' 0 0 ' + num(lh) + ' ' + num(cx - lw / 2) + ' ' + num(cy - lh / 2) + ' cm /ImLogo Do Q');
   }
 
@@ -558,23 +554,22 @@
     d.circulo(px, y, 1.3, COR.ouro, true, 0, 70);
   }
 
-  function assinaturas(d, semLinha) {
+  function assinaturas(d) {
     var duplas = [
       { cx: 322, rotulo: 'DIREÇÃO ACADÊMICA' },
       { cx: 506, rotulo: 'COORDENAÇÃO DE CURSOS' }
     ];
     duplas.forEach(function (s) {
-      d.assinar(s.cx, 186, 19, COR.marfim, 92);
-      if (!semLinha) d.linha(s.cx - 66, 178, s.cx + 66, 178, COR.ouro, 0.55, 70);
-      d.texto(s.rotulo, s.cx, 164, { fonte: 'Helvetica', tamanho: 6.4, track: 2, cor: COR.ouroFosco });
+      d.assinar(s.cx, 162, 19, COR.marfim, 92);
+      d.texto(s.rotulo, s.cx, 139, { fonte: 'Helvetica', tamanho: 6.4, track: 2, cor: COR.ouroFosco });
     });
   }
 
   function rodapeCentro(d, opts) {
-    d.texto('aiedu.com.br', 421, 126, { fonte: 'Helvetica-Bold', tamanho: 8.4, track: 1.4, cor: COR.marfim, alpha: 92 });
-    d.texto('Emitido em ' + opts.data + ' · Código ' + opts.codigo, 421, 112,
+    d.texto('aiedu.com.br', 421, 102, { fonte: 'Helvetica-Bold', tamanho: 8.4, track: 1.4, cor: COR.marfim, alpha: 92 });
+    d.texto('Emitido em ' + opts.data + ' · Código ' + opts.codigo, 421, 90,
       { fonte: 'Helvetica', tamanho: 6.2, track: 0.4, cor: COR.ouroFosco, alpha: 85 });
-    d.texto('Autenticidade verificável em aiedu.com.br', 421, 100,
+    d.texto('Autenticidade verificável em aiedu.com.br', 421, 79,
       { fonte: 'Helvetica', tamanho: 5.2, track: 1.1, cor: COR.ouroFosco, alpha: 70 });
   }
 
@@ -703,13 +698,12 @@
 
     /* fundo */
     var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#170819'); bg.addColorStop(0.5, '#0a0410'); bg.addColorStop(1, '#020004');
+    bg.addColorStop(0, '#1c0c21'); bg.addColorStop(0.5, '#0b0410'); bg.addColorStop(1, '#030006');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-    nebulosa(200, 90, 430, 'rgba(255,122,24,0.13)', 'rgba(255,122,24,0.035)');
-    nebulosa(670, 70, 400, 'rgba(255,45,138,0.13)', 'rgba(255,45,138,0.03)');
-    nebulosa(421, 610, 520, 'rgba(162,60,255,0.17)', 'rgba(162,60,255,0.04)');
-    nebulosa(421, 300, 330, 'rgba(255,255,255,0.045)', 'rgba(255,255,255,0.012)');
+    nebulosa(180, 70, 420, 'rgba(255,122,24,0.12)', 'rgba(255,122,24,0.03)');
+    nebulosa(700, 90, 400, 'rgba(255,45,138,0.12)', 'rgba(255,45,138,0.028)');
+    nebulosa(421, 610, 520, 'rgba(162,60,255,0.16)', 'rgba(162,60,255,0.035)');
 
     /* estrelas */
     var i, x, y, r, p;
@@ -736,137 +730,143 @@
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.5)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 
-    /* marco */
-    var q = { x: 34, y: 32, w: 774, h: 531, r: 24 };
+    /* marco exterior */
+    var q = { x: 24, y: 26, w: 794, h: 543, r: 3 };
     var yb = q.y + q.h;
 
     ctx.save();
-    ctx.shadowColor = 'rgba(255,45,138,0.45)'; ctx.shadowBlur = 26;
-    ctx.lineWidth = 1.6; ctx.strokeStyle = ouroGrad(q.x, q.y, q.x + q.w, yb);
+    ctx.shadowColor = 'rgba(255,45,138,0.4)'; ctx.shadowBlur = 22;
+    ctx.lineWidth = 1.5; ctx.strokeStyle = ouroGrad(q.x, q.y, q.x + q.w, yb);
     rrect(q.x, q.y, q.w, q.h, q.r); ctx.stroke();
     ctx.restore();
 
-    ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(247,231,187,0.72)';
-    rrect(q.x + 7, q.y + 7, q.w - 14, q.h - 14, q.r - 4); ctx.stroke();
-    ctx.lineWidth = 0.4; ctx.strokeStyle = 'rgba(201,164,76,0.55)';
-    rrect(q.x + 12, q.y + 12, q.w - 24, q.h - 24, q.r - 6); ctx.stroke();
+    ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(247,231,187,0.55)';
+    rrect(q.x + 5, q.y + 5, q.w - 10, q.h - 10, q.r); ctx.stroke();
+
+    /* painel interno com filigrana */
+    var pa = { x: 54, y: 54, w: 734, h: 487, r: 2 };
+    var pg2 = ctx.createLinearGradient(0, pa.y, 0, pa.y + pa.h);
+    pg2.addColorStop(0, '#1a0e21'); pg2.addColorStop(0.5, '#120916'); pg2.addColorStop(1, '#0b050f');
+    ctx.fillStyle = pg2; rrect(pa.x, pa.y, pa.w, pa.h, pa.r); ctx.fill();
+
+    var halo = ctx.createRadialGradient(421, pa.y + pa.h * 0.42, 20, 421, pa.y + pa.h * 0.42, 380);
+    halo.addColorStop(0, 'rgba(255,255,255,0.05)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = halo; rrect(pa.x, pa.y, pa.w, pa.h, pa.r); ctx.fill();
+
+    ctx.save();
+    rrect(pa.x, pa.y, pa.w, pa.h, pa.r); ctx.clip();
+    ctx.strokeStyle = 'rgba(201,164,76,0.06)'; ctx.lineWidth = 0.4;
+    for (var faixa = 0; faixa < 16; faixa++) {
+      var yy = pa.y + 26 + faixa * 29;
+      ctx.beginPath();
+      for (var xx = pa.x; xx <= pa.x + pa.w; xx += 6) {
+        var onda = Math.sin((xx - pa.x) / 62 + faixa * 0.55) * 2.4;
+        if (xx === pa.x) ctx.moveTo(xx, yy + onda); else ctx.lineTo(xx, yy + onda);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.lineWidth = 0.9; ctx.strokeStyle = ouroGrad(pa.x, pa.y, pa.x + pa.w, pa.y + pa.h);
+    rrect(pa.x, pa.y, pa.w, pa.h, pa.r); ctx.stroke();
+    ctx.lineWidth = 0.35; ctx.strokeStyle = 'rgba(201,164,76,0.5)';
+    rrect(pa.x + 4, pa.y + 4, pa.w - 8, pa.h - 8, pa.r); ctx.stroke();
 
     if (geral) {
-      var gn = ctx.createLinearGradient(q.x, 0, q.x + q.w, 0);
+      var gn = ctx.createLinearGradient(pa.x, 0, pa.x + pa.w, 0);
       gn.addColorStop(0, LARANJA); gn.addColorStop(0.5, QUENTE); gn.addColorStop(1, NEON);
-      ctx.globalAlpha = 0.5; ctx.lineWidth = 0.5; ctx.strokeStyle = gn;
-      rrect(q.x + 17, q.y + 17, q.w - 34, q.h - 34, q.r - 8); ctx.stroke();
+      ctx.globalAlpha = 0.38; ctx.lineWidth = 0.5; ctx.strokeStyle = gn;
+      rrect(pa.x + 8, pa.y + 8, pa.w - 16, pa.h - 16, pa.r); ctx.stroke();
       ctx.globalAlpha = 1;
     }
 
-    /* leques nos cantos */
-    function leque(lx, ly, sx, sy) {
-      ctx.save(); ctx.translate(lx, ly); ctx.scale(sx, sy);
-      ctx.lineWidth = 0.35; ctx.strokeStyle = 'rgba(201,164,76,0.5)';
-      for (var k = 0; k <= 7; k++) {
-        var a = k * (Math.PI / 2) / 7;
-        ctx.beginPath(); ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(a) * 46, Math.sin(a) * 46); ctx.stroke();
-      }
-      ctx.strokeStyle = 'rgba(201,164,76,0.28)';
-      ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI / 2); ctx.stroke();
-      ctx.fillStyle = 'rgba(247,231,187,0.85)';
-      ctx.beginPath(); ctx.arc(0, 0, 1.7, 0, 6.2832); ctx.fill();
+    /* feixes de luz nas diagonais */
+    function feixe(ax, ay, bx, by, largura, alpha) {
+      var gf2 = ctx.createLinearGradient(ax, ay, bx, by);
+      gf2.addColorStop(0, LARANJA); gf2.addColorStop(0.5, QUENTE); gf2.addColorStop(1, NEON);
+      ctx.save();
+      ctx.globalAlpha = alpha; ctx.lineCap = 'round'; ctx.lineWidth = largura;
+      ctx.strokeStyle = gf2; ctx.shadowColor = 'rgba(255,45,138,0.75)'; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
       ctx.restore();
     }
-    leque(q.x + 15, q.y + 15, 1, 1);
-    leque(q.x + q.w - 15, q.y + 15, -1, 1);
-    leque(q.x + 15, yb - 15, 1, -1);
-    leque(q.x + q.w - 15, yb - 15, -1, -1);
-
-    /* cunhas de cor no rodapé */
-    var cunhaL = ctx.createLinearGradient(q.x, yb, q.x + 148, yb - 92);
-    cunhaL.addColorStop(0, QUENTE); cunhaL.addColorStop(1, NEON);
-    ctx.globalAlpha = 0.6; ctx.fillStyle = cunhaL;
-    ctx.beginPath(); ctx.moveTo(q.x, yb); ctx.lineTo(q.x, yb - 92); ctx.lineTo(q.x + 148, yb); ctx.closePath(); ctx.fill();
-    var cunhaR = ctx.createLinearGradient(q.x + q.w, yb, q.x + q.w - 148, yb - 92);
-    cunhaR.addColorStop(0, QUENTE); cunhaR.addColorStop(1, NEON);
-    ctx.fillStyle = cunhaR;
-    ctx.beginPath(); ctx.moveTo(q.x + q.w, yb); ctx.lineTo(q.x + q.w, yb - 92); ctx.lineTo(q.x + q.w - 148, yb); ctx.closePath(); ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = 'rgba(201,164,76,0.55)'; ctx.lineWidth = 0.5;
-    ctx.beginPath();
-    ctx.moveTo(q.x, yb - 92); ctx.lineTo(q.x + 148, yb);
-    ctx.moveTo(q.x + q.w, yb - 92); ctx.lineTo(q.x + q.w - 148, yb);
-    ctx.stroke();
-
-    /* placa da logo (topo esquerdo) */
-    var pl = { x: 94, y: 71, w: 124, h: 44 };
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 3;
-    ctx.fillStyle = 'rgba(11,4,16,0.9)'; rrect(pl.x, pl.y, pl.w, pl.h, 9); ctx.fill();
-    ctx.restore();
-    ctx.lineWidth = 1; ctx.strokeStyle = ouroGrad(pl.x, pl.y, pl.x + pl.w, pl.y + pl.h);
-    rrect(pl.x, pl.y, pl.w, pl.h, 9); ctx.stroke();
-    ctx.lineWidth = 0.35; ctx.strokeStyle = 'rgba(247,231,187,0.45)';
-    rrect(pl.x + 3, pl.y + 3, pl.w - 6, pl.h - 6, 7); ctx.stroke();
-
-    /* medalha (topo direito) */
-    var mx = 690, my = 92, mr = 36;
-    var gf = ctx.createLinearGradient(mx - 24, 0, mx + 24, 0);
-    gf.addColorStop(0, '#9e1b52'); gf.addColorStop(0.5, QUENTE); gf.addColorStop(1, '#7a28c4');
-    ctx.fillStyle = gf;
-    ctx.beginPath();
-    ctx.moveTo(mx - 24, 0); ctx.lineTo(mx + 24, 0); ctx.lineTo(mx + 24, my + 20);
-    ctx.lineTo(mx, my + 8); ctx.lineTo(mx - 24, my + 20); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(201,164,76,0.7)'; ctx.lineWidth = 0.45;
-    ctx.beginPath();
-    ctx.moveTo(mx - 24, 0); ctx.lineTo(mx - 24, my + 20);
-    ctx.moveTo(mx + 24, 0); ctx.lineTo(mx + 24, my + 20);
-    ctx.moveTo(mx - 8, 0); ctx.lineTo(mx - 8, my + 26);
-    ctx.moveTo(mx + 8, 0); ctx.lineTo(mx + 8, my + 26);
-    ctx.stroke();
-
     ctx.save();
-    ctx.shadowColor = 'rgba(201,164,76,0.5)'; ctx.shadowBlur = 16;
-    for (i = 0; i < 48; i++) {
-      var a0 = i * 2 * Math.PI / 48, a1 = (i + 0.55) * 2 * Math.PI / 48, a2 = (i + 1) * 2 * Math.PI / 48;
-      ctx.beginPath();
-      ctx.moveTo(mx + Math.cos(a0) * mr * 0.92, my + Math.sin(a0) * mr * 0.92);
-      ctx.lineTo(mx + Math.cos(a1) * mr * 1.12, my + Math.sin(a1) * mr * 1.12);
-      ctx.lineTo(mx + Math.cos(a2) * mr * 0.92, my + Math.sin(a2) * mr * 0.92);
-      ctx.closePath();
-      ctx.fillStyle = i % 2 ? OURO_ESCURO : ouroGrad(mx - mr, my - mr, mx + mr, my + mr);
-      ctx.fill();
-    }
+    rrect(pa.x, pa.y, pa.w, pa.h, pa.r); ctx.clip();
+    feixe(56, 56, 244, 244, 3.4, 0.9);
+    feixe(56, 96, 208, 248, 1.3, 0.65);
+    feixe(84, 56, 232, 204, 0.9, 0.45);
+    feixe(786, 539, 598, 351, 3.4, 0.9);
+    feixe(786, 499, 634, 347, 1.3, 0.65);
+    feixe(758, 539, 610, 391, 0.9, 0.45);
     ctx.restore();
 
-    ctx.beginPath(); ctx.arc(mx, my, mr * 0.9, 0, 6.2832);
-    ctx.fillStyle = '#0a040e'; ctx.fill();
-    ctx.lineWidth = 1.8; ctx.strokeStyle = ouroGrad(mx - mr, my - mr, mx + mr, my + mr); ctx.stroke();
-    ctx.beginPath(); ctx.arc(mx, my, mr * 0.82, 0, 6.2832);
-    ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(247,231,187,0.85)'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(mx, my, mr * 0.76, 0, 6.2832);
-    ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(201,164,76,0.6)'; ctx.stroke();
-
-    var gm = ctx.createRadialGradient(mx, my - mr * 0.3, 2, mx, my, mr * 0.74);
-    gm.addColorStop(0, '#251126'); gm.addColorStop(1, '#06020a');
-    ctx.beginPath(); ctx.arc(mx, my, mr * 0.72, 0, 6.2832); ctx.fillStyle = gm; ctx.fill();
-
-    ctx.fillStyle = 'rgba(247,231,187,0.8)';
-    for (i = 0; i < 16; i++) {
-      var ang = i * Math.PI * 2 / 16;
-      ctx.beginPath(); ctx.arc(mx + Math.cos(ang) * mr * 0.86, my + Math.sin(ang) * mr * 0.86, 0.7, 0, 6.2832); ctx.fill();
+    /* cantonetes dourados */
+    function cantoD(x, y, sx, sy) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(sx, sy);
+      ctx.strokeStyle = 'rgba(201,164,76,0.7)'; ctx.lineWidth = 0.6;
+      ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(0, 0); ctx.lineTo(26, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 18); ctx.lineTo(0, 4); ctx.lineTo(18, 4); ctx.stroke();
+      ctx.restore();
     }
+    cantoD(pa.x + 6, pa.y + 6, 1, 1);
+    cantoD(pa.x + pa.w - 6, pa.y + 6, -1, 1);
+    cantoD(pa.x + 6, pa.y + pa.h - 6, 1, -1);
+    cantoD(pa.x + pa.w - 6, pa.y + pa.h - 6, -1, -1);
 
-    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = ouroGrad(mx - mr * 0.5, 0, mx + mr * 0.5, 0);
-    ctx.font = 'bold ' + Math.round(mr * 0.4) + 'px Georgia, "Times New Roman", serif';
-    ctx.fillText('AI EDU', mx, my + mr * 0.06);
-    ctx.fillStyle = OURO;
-    for (i = 0; i < 3; i++) estrela(mx + (i - 1) * mr * 0.2, my - mr * 0.2, mr * 0.055, 5);
-    ctx.font = 'bold ' + Math.round(mr * 0.155) + 'px Helvetica, Arial, sans-serif';
-    ctx.fillStyle = OURO;
-    ctx.fillText('CERTIFICADO', mx, my + mr * 0.44);
+    /* selos laterais */
+    function selo(cx, cy, r, t1, t2) {
+      var fita = ctx.createLinearGradient(cx - r, cy, cx + r, cy + r * 1.6);
+      fita.addColorStop(0, '#9e1b52'); fita.addColorStop(0.6, QUENTE); fita.addColorStop(1, '#7a28c4');
+      ctx.fillStyle = fita;
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.62, cy + r * 0.55); ctx.lineTo(cx - r * 0.12, cy + r * 0.55);
+      ctx.lineTo(cx - r * 0.12, cy + r * 1.62); ctx.lineTo(cx - r * 0.37, cy + r * 1.4); ctx.lineTo(cx - r * 0.62, cy + r * 1.62);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx + r * 0.12, cy + r * 0.55); ctx.lineTo(cx + r * 0.62, cy + r * 0.55);
+      ctx.lineTo(cx + r * 0.62, cy + r * 1.62); ctx.lineTo(cx + r * 0.37, cy + r * 1.4); ctx.lineTo(cx + r * 0.12, cy + r * 1.62);
+      ctx.closePath(); ctx.fill();
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(201,164,76,0.45)'; ctx.shadowBlur = 10;
+      for (var k = 0; k < 36; k++) {
+        var b0 = k * 2 * Math.PI / 36, b1 = (k + 0.5) * 2 * Math.PI / 36, b2 = (k + 1) * 2 * Math.PI / 36;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(b0) * r * 0.94, cy + Math.sin(b0) * r * 0.94);
+        ctx.lineTo(cx + Math.cos(b1) * r * 1.1, cy + Math.sin(b1) * r * 1.1);
+        ctx.lineTo(cx + Math.cos(b2) * r * 0.94, cy + Math.sin(b2) * r * 0.94);
+        ctx.closePath();
+        ctx.fillStyle = k % 2 ? OURO_ESCURO : ouroGrad(cx - r, cy - r, cx + r, cy + r);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.92, 0, 6.2832);
+      ctx.fillStyle = '#0b0410'; ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = ouroGrad(cx - r, cy - r, cx + r, cy + r); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, 0, 6.2832);
+      ctx.lineWidth = 0.45; ctx.strokeStyle = 'rgba(247,231,187,0.8)'; ctx.stroke();
+
+      var gm = ctx.createRadialGradient(cx, cy - r * 0.3, 2, cx, cy, r * 0.8);
+      gm.addColorStop(0, '#2a1329'); gm.addColorStop(1, '#08030c');
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.76, 0, 6.2832); ctx.fillStyle = gm; ctx.fill();
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = ouroGrad(cx - r * 0.5, 0, cx + r * 0.5, 0);
+      ctx.font = 'bold ' + Math.round(r * 0.42) + 'px Georgia, "Times New Roman", serif';
+      ctx.fillText(t1, cx, cy + r * 0.1);
+      ctx.fillStyle = OURO;
+      for (var e = 0; e < 3; e++) estrela(cx + (e - 1) * r * 0.22, cy - r * 0.3, r * 0.06, 5);
+      ctx.font = 'bold ' + Math.round(r * 0.17) + 'px Helvetica, Arial, sans-serif';
+      ctx.fillText(t2, cx, cy + r * 0.5);
+    }
+    selo(112, 196, 30, 'AI EDU', 'OFICIAL');
+    selo(730, 196, 30, 'AI EDU', 'PREMIUM');
 
     /* faixa do subtítulo */
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(318, 181); ctx.lineTo(536, 181); ctx.lineTo(524, 205); ctx.lineTo(306, 205); ctx.closePath();
+    ctx.moveTo(318, 205); ctx.lineTo(536, 205); ctx.lineTo(524, 229); ctx.lineTo(306, 229); ctx.closePath();
     var cb = ctx.createLinearGradient(306, 0, 536, 0);
     cb.addColorStop(0, LARANJA); cb.addColorStop(0.5, QUENTE); cb.addColorStop(1, NEON);
     ctx.shadowColor = 'rgba(255,45,138,0.45)'; ctx.shadowBlur = 16;
@@ -875,15 +875,15 @@
 
     /* filetes sob o nome */
     ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(201,164,76,0.6)';
-    ctx.beginPath(); ctx.moveTo(261, 289); ctx.lineTo(581, 289); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(261, 309); ctx.lineTo(581, 309); ctx.stroke();
     ctx.lineWidth = 0.3; ctx.strokeStyle = 'rgba(255,45,138,0.45)';
-    ctx.beginPath(); ctx.moveTo(261, 291.5); ctx.lineTo(581, 291.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(261, 311.5); ctx.lineTo(581, 311.5); ctx.stroke();
 
     /* diamantes */
     var diam = [[-56, 8, OURO, false], [-28, 5.6, QUENTE, true], [0, 8.4, OURO_CLARO, true], [28, 5.6, NEON, true], [56, 8, OURO, false]];
     ctx.textAlign = 'center';
     for (i = 0; i < diam.length; i++) {
-      var ddx = 421 + diam[i][0], ddy = 363, dr = diam[i][1], dc = diam[i][2];
+      var ddx = 421 + diam[i][0], ddy = 385, dr = diam[i][1], dc = diam[i][2];
       ctx.beginPath();
       ctx.moveTo(ddx, ddy + dr); ctx.lineTo(ddx + dr, ddy); ctx.lineTo(ddx, ddy - dr); ctx.lineTo(ddx - dr, ddy);
       ctx.closePath();
@@ -894,19 +894,30 @@
     /* linhas das assinaturas */
     ctx.lineWidth = 0.55; ctx.strokeStyle = 'rgba(201,164,76,0.7)';
     ctx.beginPath();
-    ctx.moveTo(322 - 66, 417); ctx.lineTo(322 + 66, 417);
-    ctx.moveTo(506 - 66, 417); ctx.lineTo(506 + 66, 417);
+    ctx.moveTo(322 - 66, 443); ctx.lineTo(322 + 66, 443);
+    ctx.moveTo(506 - 66, 443); ctx.lineTo(506 + 66, 443);
     ctx.stroke();
 
     /* filete do rodapé */
     ctx.strokeStyle = 'rgba(201,164,76,0.55)'; ctx.lineWidth = 0.45;
     ctx.beginPath();
-    ctx.moveTo(421 - 112, 503); ctx.lineTo(421 - 13, 503);
-    ctx.moveTo(421 + 13, 503); ctx.lineTo(421 + 112, 503);
+    ctx.moveTo(421 - 112, 479); ctx.lineTo(421 - 13, 479);
+    ctx.moveTo(421 + 13, 479); ctx.lineTo(421 + 112, 479);
     ctx.stroke();
     ctx.fillStyle = OURO;
     ctx.beginPath();
-    ctx.moveTo(421, 506); ctx.lineTo(424, 503); ctx.lineTo(421, 500); ctx.lineTo(418, 503);
+    ctx.moveTo(421, 482); ctx.lineTo(424, 479); ctx.lineTo(421, 476); ctx.lineTo(418, 479);
+    ctx.closePath(); ctx.fill();
+
+    /* filete sob o título */
+    ctx.strokeStyle = 'rgba(201,164,76,0.65)'; ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(341, 151); ctx.lineTo(411, 151);
+    ctx.moveTo(431, 151); ctx.lineTo(501, 151);
+    ctx.stroke();
+    ctx.fillStyle = OURO;
+    ctx.beginPath();
+    ctx.moveTo(421, 153.5); ctx.lineTo(423.5, 151); ctx.lineTo(421, 148.5); ctx.lineTo(418.5, 151);
     ctx.closePath(); ctx.fill();
   }
 
@@ -918,43 +929,31 @@
   }
 
   function montarCurso(d, opts) {
-    var arte = !!opts.arte;
-    if (!arte) { moldura(d, opts); faixaMedalha(d); }
-    crachaLogo(d, opts.logo, arte);
+    crachaLogo(d, opts.logo, 421, 505, 140);
 
-    d.texto('CERTIFICADO DE', 421, 492, { fonte: 'Times-Bold', tamanho: 24, track: 3, cor: COR.marfim });
-    textoGradiente(d, 'CONCLUSÃO', 421, 432, 54, 'Times-Bold', 1.4);
-    if (arte) d.texto('de conclusão', 421, 399, { fonte: 'Helvetica', tamanho: 9, track: 1.4, cor: COR.marfim });
-    else faixaTitulo(d, 402, 'de conclusão');
+    d.texto('CERTIFICADO DE', 421, 456, { fonte: 'Times-Bold', tamanho: 21, track: 4.5, cor: COR.marfim });
+    textoGradiente(d, 'CONCLUSÃO', 421, 404, 46, 'Times-Bold', 1.2);
+    d.texto('de conclusão', 421, 375, { fonte: 'Helvetica', tamanho: 8.4, track: 1.6, cor: COR.marfim });
 
-    d.texto('ESTE CERTIFICADO É CONCEDIDO A', 421, 372,
+    d.texto('ESTE CERTIFICADO É CONCEDIDO A', 421, 344,
       { fonte: 'Helvetica', tamanho: 6.6, track: 2.6, cor: COR.marfim, alpha: 88 });
 
     var nome = (opts.aluno || 'Aluno AI Edu').trim();
-    var tamNome = 44;
+    var tamNome = 42;
     while (larguraTexto(nome, 'Times-Italic', tamNome) > 520 && tamNome > 20) tamNome -= 1;
-    d.sombraTexto(nome, 421, 328, { fonte: 'Times-Italic', tamanho: tamNome, track: 0.4, cor: COR.marfim });
-    if (!arte) {
-      var meia = larguraTexto(nome, 'Times-Italic', tamNome) / 2 + 10;
-      floreio(d, 421 - meia, 320, -1);
-      floreio(d, 421 + meia, 320, 1);
+    d.sombraTexto(nome, 421, 306, { fonte: 'Times-Italic', tamanho: tamNome, track: 0.4, cor: COR.marfim });
 
-      d.linha(421 - 160, 306, 421 + 160, 306, COR.ouro, 0.5, 55);
-      d.linha(421 - 160, 303.5, 421 + 160, 303.5, COR.neonQuente, 0.3, 45);
-    }
-
-    d.texto('por ter concluído com êxito o curso de', 421, 288, { fonte: 'Times-Roman', tamanho: 12.2, cor: COR.texto, alpha: 92 });
+    d.texto('por ter concluído com êxito o curso de', 421, 264, { fonte: 'Times-Roman', tamanho: 11.6, cor: COR.texto, alpha: 92 });
 
     var curso = opts.curso || 'Trilha AI Edu';
-    var tamCurso = 15.5;
+    var tamCurso = 15;
     while (larguraTexto(curso, 'Times-Bold', tamCurso) > 540 && tamCurso > 9) tamCurso -= 0.5;
-    d.texto(curso + ' da AI Edu', 421, 269, { fonte: 'Times-Bold', tamanho: tamCurso, track: 0.2, cor: COR.marfim });
+    d.texto(curso + ' da AI Edu', 421, 245, { fonte: 'Times-Bold', tamanho: tamCurso, track: 0.2, cor: COR.marfim });
 
-    d.texto('CARGA HORÁRIA · ' + String(opts.cargaHoraria || '0H 00M').toUpperCase(), 421, 253,
+    d.texto('CARGA HORÁRIA · ' + String(opts.cargaHoraria || '0H 00M').toUpperCase(), 421, 228,
       { fonte: 'Helvetica', tamanho: 6.2, track: 2, cor: COR.ouroFosco, alpha: 80 });
 
-    if (!arte) diamantes(d, 421, 232);
-    assinaturas(d, arte);
+    assinaturas(d);
     rodapeCentro(d, opts);
   }
 
@@ -962,39 +961,27 @@
      Variante geral (AI Edu)
      ============================================================ */
   function montarGeral(d, opts) {
-    var arte = !!opts.arte;
-    if (!arte) { moldura(d, opts); faixaMedalha(d); }
-    crachaLogo(d, opts.logo, arte);
+    crachaLogo(d, opts.logo, 421, 505, 140);
 
-    d.texto('CERTIFICADO DE', 421, 492, { fonte: 'Times-Bold', tamanho: 24, track: 3, cor: COR.marfim });
-    textoGradiente(d, 'FORMAÇÃO COMPLETA', 421, 434, 40, 'Times-Bold', 1);
-    if (arte) d.texto('certificado geral', 421, 399, { fonte: 'Helvetica', tamanho: 9, track: 1.4, cor: COR.marfim });
-    else faixaTitulo(d, 402, 'certificado geral');
+    d.texto('CERTIFICADO DE', 421, 456, { fonte: 'Times-Bold', tamanho: 21, track: 4.5, cor: COR.marfim });
+    textoGradiente(d, 'FORMAÇÃO COMPLETA', 421, 406, 36, 'Times-Bold', 0.8);
+    d.texto('certificado geral', 421, 375, { fonte: 'Helvetica', tamanho: 8.4, track: 1.6, cor: COR.marfim });
 
-    d.texto('ESTE CERTIFICADO É CONCEDIDO A', 421, 372,
+    d.texto('ESTE CERTIFICADO É CONCEDIDO A', 421, 344,
       { fonte: 'Helvetica', tamanho: 6.6, track: 2.6, cor: COR.marfim, alpha: 88 });
 
     var nome = (opts.aluno || 'Aluno AI Edu').trim();
-    var tamNome = 44;
+    var tamNome = 42;
     while (larguraTexto(nome, 'Times-Italic', tamNome) > 520 && tamNome > 20) tamNome -= 1;
-    d.sombraTexto(nome, 421, 328, { fonte: 'Times-Italic', tamanho: tamNome, track: 0.4, cor: COR.marfim });
-    if (!arte) {
-      var meia = larguraTexto(nome, 'Times-Italic', tamNome) / 2 + 10;
-      floreio(d, 421 - meia, 320, -1);
-      floreio(d, 421 + meia, 320, 1);
+    d.sombraTexto(nome, 421, 306, { fonte: 'Times-Italic', tamanho: tamNome, track: 0.4, cor: COR.marfim });
 
-      d.linha(421 - 160, 306, 421 + 160, 306, COR.ouro, 0.5, 55);
-      d.linha(421 - 160, 303.5, 421 + 160, 303.5, COR.neonQuente, 0.3, 45);
-    }
-
-    d.texto('por ter concluído com êxito todas as trilhas da', 421, 288,
+    d.texto('por ter concluído com êxito todas as trilhas da', 421, 264,
       { fonte: 'Times-Roman', tamanho: 11.5, cor: COR.texto, alpha: 92 });
-    d.texto('Plataforma AI Edu', 421, 269, { fonte: 'Times-Bold', tamanho: 15, cor: COR.marfim });
-    d.texto((opts.totalAulas || 0) + ' AULAS · ' + String(opts.cargaHoraria || '0H').toUpperCase() + ' DE FORMAÇÃO', 421, 253,
+    d.texto('Plataforma AI Edu', 421, 245, { fonte: 'Times-Bold', tamanho: 15, cor: COR.marfim });
+    d.texto((opts.totalAulas || 0) + ' AULAS · ' + String(opts.cargaHoraria || '0H').toUpperCase() + ' DE FORMAÇÃO', 421, 228,
       { fonte: 'Helvetica', tamanho: 6.2, track: 2, cor: COR.ouroFosco, alpha: 80 });
 
-    if (!arte) diamantes(d, 421, 232);
-    assinaturas(d, arte);
+    assinaturas(d);
     rodapeCentro(d, opts);
   }
 
@@ -1010,7 +997,9 @@
     if (o.variante === 'geral') montarGeral(d, o);
     else montarCurso(d, o);
     var conteudo = d.chama() + '\n';
-    if (arte) conteudo = 'q 842 0 0 595 0 0 cm /ImArte Do Q\n' + conteudo;
+    conteudo = (arte
+      ? 'q 842 0 0 595 0 0 cm /ImArte Do Q\n'
+      : 'q 0.03 0.012 0.05 rg 0 0 842 595 re f Q\n') + conteudo;
 
     var objetos = [];
     function obj(head, stream) { objetos.push({ head: head, stream: stream }); }
