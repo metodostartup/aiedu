@@ -129,6 +129,16 @@
     return this;
   };
 
+  Desenho.prototype.assinar = function (cx, baseY, tamanho, c, alpha) {
+    var a = typeof window !== 'undefined' && window.ASSINATURA_LEO;
+    if (!a || !a.d) return this;
+    var w = a.largura * tamanho;
+    this.op('q ' + (alpha ? '/GS' + alpha + ' gs ' : '') + fill(c) +
+      ' 1 0 0 1 ' + num(cx - w / 2) + ' ' + num(baseY) + ' cm ' +
+      num(tamanho) + ' 0 0 ' + num(tamanho) + ' 0 0 cm ' + a.d + ' f Q');
+    return this;
+  };
+
   Desenho.prototype.circulo = function (x, y, r, c, preencher, largura, alpha) {
     var k = 0.5522847498 * r;
     var d = num(x + r) + ' ' + num(y) + ' m ' +
@@ -261,7 +271,7 @@
   function finais(d, opts) {
     // anterior (emitido em) já desenhado pelo chamador
     d.texto('Código de verificação ' + opts.codigo, 421, 78, { fonte: 'Helvetica', tamanho: 7.4, track: 0.9, cor: COR.textoSutil });
-    d.texto('Autenticidade verificável em aiedu.com/certificados', 421, 66, { fonte: 'Helvetica', tamanho: 6.8, track: 0.5, cor: COR.ouroFosco, alpha: 80 });
+    d.texto('Autenticidade verificável em aiedu.com.br', 421, 66, { fonte: 'Helvetica', tamanho: 6.8, track: 0.5, cor: COR.ouroFosco, alpha: 80 });
   }
 
   /* ============================================================
@@ -305,9 +315,10 @@
     selo(d, 120, 140, 43, false);
 
     // assinatura
+    d.assinar(646, 154, 21, COR.ouroClaro, 95);
     d.linha(568, 150, 724, 150, COR.ouro, 0.7, 75);
     d.texto('Direção Acadêmica', 646, 137, { fonte: 'Times-Italic', tamanho: 10, cor: COR.marfim });
-    d.texto('AI EDU · EDUCAÇÃO EM INTELIGÊNCIA ARTIFICIAL', 646, 124, { fonte: 'Helvetica', tamanho: 6.2, track: 1.2, cor: COR.ouroFosco, alpha: 85 });
+    d.texto('Leo Silva · Fundador da AI Edu', 646, 124, { fonte: 'Helvetica', tamanho: 6.2, track: 1.2, cor: COR.ouroFosco, alpha: 85 });
 
     finais(d, opts);
   }
@@ -359,13 +370,15 @@
     selo(d, 421, 152, 52, true);
 
     // assinaturas
+    d.assinar(158, 161, 16.5, COR.ouroClaro, 95);
     d.linha(90, 158, 226, 158, COR.ouro, 0.7, 70);
     d.texto('Direção Acadêmica', 158, 145, { fonte: 'Times-Italic', tamanho: 9.6, cor: COR.marfim });
-    d.texto('AI EDU', 158, 133, { fonte: 'Helvetica', tamanho: 6, track: 1.4, cor: COR.ouroFosco, alpha: 85 });
+    d.texto('LEO SILVA', 158, 133, { fonte: 'Helvetica', tamanho: 6, track: 1.4, cor: COR.ouroFosco, alpha: 85 });
 
+    d.assinar(684, 161, 16.5, COR.ouroClaro, 95);
     d.linha(616, 158, 752, 158, COR.ouro, 0.7, 70);
     d.texto('Fundador · AI Edu', 684, 145, { fonte: 'Times-Italic', tamanho: 9.6, cor: COR.marfim });
-    d.texto('PLATAFORMA DE INTELIGÊNCIA ARTIFICIAL', 684, 133, { fonte: 'Helvetica', tamanho: 5.6, track: 1, cor: COR.ouroFosco, alpha: 85 });
+    d.texto('LEO SILVA', 684, 133, { fonte: 'Helvetica', tamanho: 6, track: 1.4, cor: COR.ouroFosco, alpha: 85 });
 
     finais(d, opts);
   }
@@ -401,7 +414,7 @@
 
     if (opts.logo) {
       obj('<< /Type /XObject /Subtype /Image /Width ' + opts.logo.w + ' /Height ' + opts.logo.h +
-        ' /ColorSpace /DeviceRGB /BitsPerComponent 8', opts.logo.rgb);
+        ' /ColorSpace /DeviceRGB /BitsPerComponent 8' + (opts.logo.alpha ? ' /SMask __SMASK__ 0 R' : ''), opts.logo.rgb);
     }
 
     var t0 = cor('#120818'), t1 = cor('#050208');
@@ -417,6 +430,14 @@
 
     obj('<< /Title ' + strPDF(opts.tituloDoc || 'Certificado AI Edu') + ' /Author ' + strPDF('AI Edu') +
       ' /Creator ' + strPDF('AI Edu') + ' /Producer ' + strPDF('AI Edu') + ' >>');
+    var infoObj = objetos.length;
+
+    if (opts.logo && opts.logo.alpha) {
+      var alfaNum = objetos.length + 1;
+      obj('<< /Type /XObject /Subtype /Image /Width ' + opts.logo.w + ' /Height ' + opts.logo.h +
+        ' /ColorSpace /DeviceGray /BitsPerComponent 8', opts.logo.alpha);
+      objetos[9].head = objetos[9].head.replace('__SMASK__', String(alfaNum));
+    }
 
     /* ---- serializar ---- */
     var partes = [], offset = 0;
@@ -448,7 +469,7 @@
       xref += String(deslocamentos[k]).padStart(10, '0') + ' 00000 n \n';
     }
     add(xref);
-    add('trailer\n<< /Size ' + n + ' /Root 1 0 R /Info ' + objetos.length + ' 0 R >>\nstartxref\n' + inicioXref + '\n%%EOF\n');
+    add('trailer\n<< /Size ' + n + ' /Root 1 0 R /Info ' + infoObj + ' 0 R >>\nstartxref\n' + inicioXref + '\n%%EOF\n');
 
     var total = 0;
     partes.forEach(function (p) { total += p.length; });
@@ -494,15 +515,19 @@
         var c = document.createElement('canvas');
         c.width = largura; c.height = h;
         var ctx = c.getContext('2d');
-        ctx.fillStyle = '#120818';
-        ctx.fillRect(0, 0, largura, h);
+        ctx.clearRect(0, 0, largura, h);
         ctx.drawImage(img, 0, 0, largura, h);
         var px = ctx.getImageData(0, 0, largura, h).data;
         var rgb = new Uint8Array(largura * h * 3);
-        for (var i = 0, j = 0; i < px.length; i += 4, j += 3) {
-          rgb[j] = px[i]; rgb[j + 1] = px[i + 1]; rgb[j + 2] = px[i + 2];
+        var alpha = new Uint8Array(largura * h);
+        for (var i = 0, j = 0, a = 0; i < px.length; i += 4, j += 3, a++) {
+          var op = px[i + 3] / 255;
+          rgb[j] = Math.round(px[i] * op);
+          rgb[j + 1] = Math.round(px[i + 1] * op);
+          rgb[j + 2] = Math.round(px[i + 2] * op);
+          alpha[a] = px[i + 3];
         }
-        logotipoCache = { w: largura, h: h, rgb: rgb };
+        logotipoCache = { w: largura, h: h, rgb: rgb, alpha: alpha };
         resolve(logotipoCache);
       };
       img.onerror = function () { reject(new Error('Não foi possível carregar a logo oficial.')); };
