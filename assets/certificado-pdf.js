@@ -451,11 +451,13 @@
     }
   }
 
-  function crachaLogo(d, logo) {
+  function crachaLogo(d, logo, semPlaca) {
     var cx = 156, cy = 502, w = 124, h = 44, x = cx - w / 2, y = cy - h / 2;
-    d.caminho(caminhoArredondado(x, y, w, h, 9), COR.fundoTopo, 0, true, 96);
-    d.caminho(caminhoArredondado(x, y, w, h, 9), COR.ouro, 0.9, false, 100);
-    d.caminho(caminhoArredondado(x + 3, y + 3, w - 6, h - 6, 7), COR.ouroClaro, 0.25, false, 45);
+    if (!semPlaca) {
+      d.caminho(caminhoArredondado(x, y, w, h, 9), COR.fundoTopo, 0, true, 96);
+      d.caminho(caminhoArredondado(x, y, w, h, 9), COR.ouro, 0.9, false, 100);
+      d.caminho(caminhoArredondado(x + 3, y + 3, w - 6, h - 6, 7), COR.ouroClaro, 0.25, false, 45);
+    }
     if (!logo) return;
     var lw = 88, lh = lw * logo.h / logo.w;
     d.op('q ' + num(lw) + ' 0 0 ' + num(lh) + ' ' + num(cx - lw / 2) + ' ' + num(cy - lh / 2) + ' cm /ImLogo Do Q');
@@ -556,14 +558,14 @@
     d.circulo(px, y, 1.3, COR.ouro, true, 0, 70);
   }
 
-  function assinaturas(d) {
+  function assinaturas(d, semLinha) {
     var duplas = [
       { cx: 322, rotulo: 'DIREÇÃO ACADÊMICA' },
       { cx: 506, rotulo: 'COORDENAÇÃO DE CURSOS' }
     ];
     duplas.forEach(function (s) {
       d.assinar(s.cx, 186, 19, COR.marfim, 92);
-      d.linha(s.cx - 66, 178, s.cx + 66, 178, COR.ouro, 0.55, 70);
+      if (!semLinha) d.linha(s.cx - 66, 178, s.cx + 66, 178, COR.ouro, 0.55, 70);
       d.texto(s.rotulo, s.cx, 164, { fonte: 'Helvetica', tamanho: 6.4, track: 2, cor: COR.ouroFosco });
     });
   }
@@ -606,6 +608,309 @@
   }
 
   /* ============================================================
+     Arte fixa do certificado
+     O desenho (fundo, marco, medalha, faixas) é renderizado uma vez
+     em canvas e embutido no PDF como imagem JPEG. Só os dados do
+     aluno (título, nome, curso, datas, assinaturas, rodapé) são
+     texto vetorial sobre a arte.
+     ============================================================ */
+  var ARTE_ESCALA = 2, ARTE_FABRICA = null;
+
+  function definirCanvas(fn) { ARTE_FABRICA = fn; }
+
+  function fabricaCanvas() {
+    if (ARTE_FABRICA) return ARTE_FABRICA;
+    if (typeof document !== 'undefined' && document.createElement) {
+      return function (w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    }
+    return null;
+  }
+
+  function jpegDoCanvas(c) {
+    try {
+      if (typeof c.toBuffer === 'function') {
+        var b = c.toBuffer('image/jpeg', 95);
+        if (b && b.length) return new Uint8Array(b);
+      }
+      if (typeof c.toDataURL === 'function') {
+        var u = c.toDataURL('image/jpeg', 0.95), corte = u.indexOf(',');
+        if (corte < 0) return null;
+        var cru = atob(u.slice(corte + 1)), saida = new Uint8Array(cru.length);
+        for (var i = 0; i < cru.length; i++) saida[i] = cru.charCodeAt(i);
+        return saida.length ? saida : null;
+      }
+    } catch (e) { /* canvas sem suporte a JPEG */ }
+    return null;
+  }
+
+  var arteCache = {};
+
+  function arteDoCertificado(variante) {
+    var chave = variante === 'geral' ? 'geral' : 'curso';
+    if (arteCache[chave]) return arteCache[chave];
+    var fabrica = fabricaCanvas();
+    if (!fabrica) return null;
+    var c;
+    try { c = fabrica(842 * ARTE_ESCALA, 595 * ARTE_ESCALA); } catch (e) { return null; }
+    if (!c) return null;
+    var ctx = c.getContext && c.getContext('2d');
+    if (!ctx) return null;
+    if (ctx.setTransform) ctx.setTransform(ARTE_ESCALA, 0, 0, ARTE_ESCALA, 0, 0);
+    try { desenharArte(ctx, variante); } catch (e) { return null; }
+    var jpeg = jpegDoCanvas(c);
+    if (!jpeg) return null;
+    arteCache[chave] = { w: 842 * ARTE_ESCALA, h: 595 * ARTE_ESCALA, jpeg: jpeg };
+    return arteCache[chave];
+  }
+
+  function desenharArte(ctx, variante) {
+    var W = 842, H = 595, geral = variante === 'geral';
+    var OURO = '#c9a44c', OURO_CLARO = '#f7e7bb', OURO_ESCURO = '#7d5f27';
+    var NEON = '#a23cff', QUENTE = '#ff2d8a', LARANJA = '#ff7a18';
+    var semente = 20261206;
+    function rnd() { semente = (semente * 1103515245 + 12345) % 2147483648; return semente / 2147483648; }
+    function rrect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+      ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+      ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+      ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+      ctx.closePath();
+    }
+    function ouroGrad(x0, y0, x1, y1) {
+      var g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, '#a9822f'); g.addColorStop(0.22, '#f3dea2');
+      g.addColorStop(0.5, '#c9a44c'); g.addColorStop(0.76, '#f7e7bb'); g.addColorStop(1, '#94712c');
+      return g;
+    }
+    function nebulosa(x, y, r, c0, c1) {
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, c0); g.addColorStop(0.55, c1); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    function estrela(x, y, raio, pontas) {
+      pontas = pontas || 5;
+      ctx.beginPath();
+      for (var i = 0; i < pontas * 2; i++) {
+        var r = i % 2 ? raio * 0.42 : raio, a = -Math.PI / 2 + i * Math.PI / pontas;
+        var px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+        if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+
+    /* fundo */
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#170819'); bg.addColorStop(0.5, '#0a0410'); bg.addColorStop(1, '#020004');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    nebulosa(200, 90, 430, 'rgba(255,122,24,0.13)', 'rgba(255,122,24,0.035)');
+    nebulosa(670, 70, 400, 'rgba(255,45,138,0.13)', 'rgba(255,45,138,0.03)');
+    nebulosa(421, 610, 520, 'rgba(162,60,255,0.17)', 'rgba(162,60,255,0.04)');
+    nebulosa(421, 300, 330, 'rgba(255,255,255,0.045)', 'rgba(255,255,255,0.012)');
+
+    /* estrelas */
+    var i, x, y, r, p;
+    for (i = 0; i < 150; i++) {
+      x = 30 + rnd() * 782; y = 22 + rnd() * 551; r = 0.35 + rnd() * 1.05; p = rnd();
+      if (x > 250 && x < 600 && y > 120 && y < 330) continue;
+      ctx.globalAlpha = 0.16 + rnd() * 0.5;
+      ctx.fillStyle = p > 0.9 ? QUENTE : (p > 0.72 ? OURO_CLARO : '#ffffff');
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    /* grão fino (evita banding do gradiente) */
+    for (i = 0; i < 7000; i++) {
+      x = rnd() * W; y = rnd() * H;
+      ctx.globalAlpha = 0.02 + rnd() * 0.045;
+      ctx.fillStyle = rnd() > 0.5 ? '#ffffff' : '#000000';
+      ctx.fillRect(x, y, 0.7, 0.7);
+    }
+    ctx.globalAlpha = 1;
+
+    /* vinheta */
+    var vg = ctx.createRadialGradient(421, 290, 190, 421, 290, 540);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.5)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+    /* marco */
+    var q = { x: 34, y: 32, w: 774, h: 531, r: 24 };
+    var yb = q.y + q.h;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,45,138,0.45)'; ctx.shadowBlur = 26;
+    ctx.lineWidth = 1.6; ctx.strokeStyle = ouroGrad(q.x, q.y, q.x + q.w, yb);
+    rrect(q.x, q.y, q.w, q.h, q.r); ctx.stroke();
+    ctx.restore();
+
+    ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(247,231,187,0.72)';
+    rrect(q.x + 7, q.y + 7, q.w - 14, q.h - 14, q.r - 4); ctx.stroke();
+    ctx.lineWidth = 0.4; ctx.strokeStyle = 'rgba(201,164,76,0.55)';
+    rrect(q.x + 12, q.y + 12, q.w - 24, q.h - 24, q.r - 6); ctx.stroke();
+
+    if (geral) {
+      var gn = ctx.createLinearGradient(q.x, 0, q.x + q.w, 0);
+      gn.addColorStop(0, LARANJA); gn.addColorStop(0.5, QUENTE); gn.addColorStop(1, NEON);
+      ctx.globalAlpha = 0.5; ctx.lineWidth = 0.5; ctx.strokeStyle = gn;
+      rrect(q.x + 17, q.y + 17, q.w - 34, q.h - 34, q.r - 8); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    /* leques nos cantos */
+    function leque(lx, ly, sx, sy) {
+      ctx.save(); ctx.translate(lx, ly); ctx.scale(sx, sy);
+      ctx.lineWidth = 0.35; ctx.strokeStyle = 'rgba(201,164,76,0.5)';
+      for (var k = 0; k <= 7; k++) {
+        var a = k * (Math.PI / 2) / 7;
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * 46, Math.sin(a) * 46); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(201,164,76,0.28)';
+      ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI / 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(247,231,187,0.85)';
+      ctx.beginPath(); ctx.arc(0, 0, 1.7, 0, 6.2832); ctx.fill();
+      ctx.restore();
+    }
+    leque(q.x + 15, q.y + 15, 1, 1);
+    leque(q.x + q.w - 15, q.y + 15, -1, 1);
+    leque(q.x + 15, yb - 15, 1, -1);
+    leque(q.x + q.w - 15, yb - 15, -1, -1);
+
+    /* cunhas de cor no rodapé */
+    var cunhaL = ctx.createLinearGradient(q.x, yb, q.x + 148, yb - 92);
+    cunhaL.addColorStop(0, QUENTE); cunhaL.addColorStop(1, NEON);
+    ctx.globalAlpha = 0.6; ctx.fillStyle = cunhaL;
+    ctx.beginPath(); ctx.moveTo(q.x, yb); ctx.lineTo(q.x, yb - 92); ctx.lineTo(q.x + 148, yb); ctx.closePath(); ctx.fill();
+    var cunhaR = ctx.createLinearGradient(q.x + q.w, yb, q.x + q.w - 148, yb - 92);
+    cunhaR.addColorStop(0, QUENTE); cunhaR.addColorStop(1, NEON);
+    ctx.fillStyle = cunhaR;
+    ctx.beginPath(); ctx.moveTo(q.x + q.w, yb); ctx.lineTo(q.x + q.w, yb - 92); ctx.lineTo(q.x + q.w - 148, yb); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(201,164,76,0.55)'; ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(q.x, yb - 92); ctx.lineTo(q.x + 148, yb);
+    ctx.moveTo(q.x + q.w, yb - 92); ctx.lineTo(q.x + q.w - 148, yb);
+    ctx.stroke();
+
+    /* placa da logo (topo esquerdo) */
+    var pl = { x: 94, y: 71, w: 124, h: 44 };
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = 'rgba(11,4,16,0.9)'; rrect(pl.x, pl.y, pl.w, pl.h, 9); ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 1; ctx.strokeStyle = ouroGrad(pl.x, pl.y, pl.x + pl.w, pl.y + pl.h);
+    rrect(pl.x, pl.y, pl.w, pl.h, 9); ctx.stroke();
+    ctx.lineWidth = 0.35; ctx.strokeStyle = 'rgba(247,231,187,0.45)';
+    rrect(pl.x + 3, pl.y + 3, pl.w - 6, pl.h - 6, 7); ctx.stroke();
+
+    /* medalha (topo direito) */
+    var mx = 690, my = 92, mr = 36;
+    var gf = ctx.createLinearGradient(mx - 24, 0, mx + 24, 0);
+    gf.addColorStop(0, '#9e1b52'); gf.addColorStop(0.5, QUENTE); gf.addColorStop(1, '#7a28c4');
+    ctx.fillStyle = gf;
+    ctx.beginPath();
+    ctx.moveTo(mx - 24, 0); ctx.lineTo(mx + 24, 0); ctx.lineTo(mx + 24, my + 20);
+    ctx.lineTo(mx, my + 8); ctx.lineTo(mx - 24, my + 20); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(201,164,76,0.7)'; ctx.lineWidth = 0.45;
+    ctx.beginPath();
+    ctx.moveTo(mx - 24, 0); ctx.lineTo(mx - 24, my + 20);
+    ctx.moveTo(mx + 24, 0); ctx.lineTo(mx + 24, my + 20);
+    ctx.moveTo(mx - 8, 0); ctx.lineTo(mx - 8, my + 26);
+    ctx.moveTo(mx + 8, 0); ctx.lineTo(mx + 8, my + 26);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(201,164,76,0.5)'; ctx.shadowBlur = 16;
+    for (i = 0; i < 48; i++) {
+      var a0 = i * 2 * Math.PI / 48, a1 = (i + 0.55) * 2 * Math.PI / 48, a2 = (i + 1) * 2 * Math.PI / 48;
+      ctx.beginPath();
+      ctx.moveTo(mx + Math.cos(a0) * mr * 0.92, my + Math.sin(a0) * mr * 0.92);
+      ctx.lineTo(mx + Math.cos(a1) * mr * 1.12, my + Math.sin(a1) * mr * 1.12);
+      ctx.lineTo(mx + Math.cos(a2) * mr * 0.92, my + Math.sin(a2) * mr * 0.92);
+      ctx.closePath();
+      ctx.fillStyle = i % 2 ? OURO_ESCURO : ouroGrad(mx - mr, my - mr, mx + mr, my + mr);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.beginPath(); ctx.arc(mx, my, mr * 0.9, 0, 6.2832);
+    ctx.fillStyle = '#0a040e'; ctx.fill();
+    ctx.lineWidth = 1.8; ctx.strokeStyle = ouroGrad(mx - mr, my - mr, mx + mr, my + mr); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx, my, mr * 0.82, 0, 6.2832);
+    ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(247,231,187,0.85)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx, my, mr * 0.76, 0, 6.2832);
+    ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(201,164,76,0.6)'; ctx.stroke();
+
+    var gm = ctx.createRadialGradient(mx, my - mr * 0.3, 2, mx, my, mr * 0.74);
+    gm.addColorStop(0, '#251126'); gm.addColorStop(1, '#06020a');
+    ctx.beginPath(); ctx.arc(mx, my, mr * 0.72, 0, 6.2832); ctx.fillStyle = gm; ctx.fill();
+
+    ctx.fillStyle = 'rgba(247,231,187,0.8)';
+    for (i = 0; i < 16; i++) {
+      var ang = i * Math.PI * 2 / 16;
+      ctx.beginPath(); ctx.arc(mx + Math.cos(ang) * mr * 0.86, my + Math.sin(ang) * mr * 0.86, 0.7, 0, 6.2832); ctx.fill();
+    }
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = ouroGrad(mx - mr * 0.5, 0, mx + mr * 0.5, 0);
+    ctx.font = 'bold ' + Math.round(mr * 0.4) + 'px Georgia, "Times New Roman", serif';
+    ctx.fillText('AI EDU', mx, my + mr * 0.06);
+    ctx.fillStyle = OURO;
+    for (i = 0; i < 3; i++) estrela(mx + (i - 1) * mr * 0.2, my - mr * 0.2, mr * 0.055, 5);
+    ctx.font = 'bold ' + Math.round(mr * 0.155) + 'px Helvetica, Arial, sans-serif';
+    ctx.fillStyle = OURO;
+    ctx.fillText('CERTIFICADO', mx, my + mr * 0.44);
+
+    /* faixa do subtítulo */
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(318, 181); ctx.lineTo(536, 181); ctx.lineTo(524, 205); ctx.lineTo(306, 205); ctx.closePath();
+    var cb = ctx.createLinearGradient(306, 0, 536, 0);
+    cb.addColorStop(0, LARANJA); cb.addColorStop(0.5, QUENTE); cb.addColorStop(1, NEON);
+    ctx.shadowColor = 'rgba(255,45,138,0.45)'; ctx.shadowBlur = 16;
+    ctx.fillStyle = cb; ctx.fill();
+    ctx.restore();
+
+    /* filetes sob o nome */
+    ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(201,164,76,0.6)';
+    ctx.beginPath(); ctx.moveTo(261, 289); ctx.lineTo(581, 289); ctx.stroke();
+    ctx.lineWidth = 0.3; ctx.strokeStyle = 'rgba(255,45,138,0.45)';
+    ctx.beginPath(); ctx.moveTo(261, 291.5); ctx.lineTo(581, 291.5); ctx.stroke();
+
+    /* diamantes */
+    var diam = [[-56, 8, OURO, false], [-28, 5.6, QUENTE, true], [0, 8.4, OURO_CLARO, true], [28, 5.6, NEON, true], [56, 8, OURO, false]];
+    ctx.textAlign = 'center';
+    for (i = 0; i < diam.length; i++) {
+      var ddx = 421 + diam[i][0], ddy = 363, dr = diam[i][1], dc = diam[i][2];
+      ctx.beginPath();
+      ctx.moveTo(ddx, ddy + dr); ctx.lineTo(ddx + dr, ddy); ctx.lineTo(ddx, ddy - dr); ctx.lineTo(ddx - dr, ddy);
+      ctx.closePath();
+      if (diam[i][3]) { ctx.fillStyle = dc; ctx.fill(); }
+      else { ctx.lineWidth = 0.6; ctx.strokeStyle = dc; ctx.stroke(); }
+    }
+
+    /* linhas das assinaturas */
+    ctx.lineWidth = 0.55; ctx.strokeStyle = 'rgba(201,164,76,0.7)';
+    ctx.beginPath();
+    ctx.moveTo(322 - 66, 417); ctx.lineTo(322 + 66, 417);
+    ctx.moveTo(506 - 66, 417); ctx.lineTo(506 + 66, 417);
+    ctx.stroke();
+
+    /* filete do rodapé */
+    ctx.strokeStyle = 'rgba(201,164,76,0.55)'; ctx.lineWidth = 0.45;
+    ctx.beginPath();
+    ctx.moveTo(421 - 112, 503); ctx.lineTo(421 - 13, 503);
+    ctx.moveTo(421 + 13, 503); ctx.lineTo(421 + 112, 503);
+    ctx.stroke();
+    ctx.fillStyle = OURO;
+    ctx.beginPath();
+    ctx.moveTo(421, 506); ctx.lineTo(424, 503); ctx.lineTo(421, 500); ctx.lineTo(418, 503);
+    ctx.closePath(); ctx.fill();
+  }
+
+  /* ============================================================
      Variante de curso
      ============================================================ */
   function titulosCert() {
@@ -613,13 +918,14 @@
   }
 
   function montarCurso(d, opts) {
-    moldura(d, opts);
-    crachaLogo(d, opts.logo);
-    faixaMedalha(d);
+    var arte = !!opts.arte;
+    if (!arte) { moldura(d, opts); faixaMedalha(d); }
+    crachaLogo(d, opts.logo, arte);
 
     d.texto('CERTIFICADO DE', 421, 492, { fonte: 'Times-Bold', tamanho: 24, track: 3, cor: COR.marfim });
     textoGradiente(d, 'CONCLUSÃO', 421, 432, 54, 'Times-Bold', 1.4);
-    faixaTitulo(d, 402, 'de conclusão');
+    if (arte) d.texto('de conclusão', 421, 399, { fonte: 'Helvetica', tamanho: 9, track: 1.4, cor: COR.marfim });
+    else faixaTitulo(d, 402, 'de conclusão');
 
     d.texto('ESTE CERTIFICADO É CONCEDIDO A', 421, 372,
       { fonte: 'Helvetica', tamanho: 6.6, track: 2.6, cor: COR.marfim, alpha: 88 });
@@ -628,12 +934,14 @@
     var tamNome = 44;
     while (larguraTexto(nome, 'Times-Italic', tamNome) > 520 && tamNome > 20) tamNome -= 1;
     d.sombraTexto(nome, 421, 328, { fonte: 'Times-Italic', tamanho: tamNome, track: 0.4, cor: COR.marfim });
-    var meia = larguraTexto(nome, 'Times-Italic', tamNome) / 2 + 10;
-    floreio(d, 421 - meia, 320, -1);
-    floreio(d, 421 + meia, 320, 1);
+    if (!arte) {
+      var meia = larguraTexto(nome, 'Times-Italic', tamNome) / 2 + 10;
+      floreio(d, 421 - meia, 320, -1);
+      floreio(d, 421 + meia, 320, 1);
 
-    d.linha(421 - 160, 306, 421 + 160, 306, COR.ouro, 0.5, 55);
-    d.linha(421 - 160, 303.5, 421 + 160, 303.5, COR.neonQuente, 0.3, 45);
+      d.linha(421 - 160, 306, 421 + 160, 306, COR.ouro, 0.5, 55);
+      d.linha(421 - 160, 303.5, 421 + 160, 303.5, COR.neonQuente, 0.3, 45);
+    }
 
     d.texto('por ter concluído com êxito o curso de', 421, 288, { fonte: 'Times-Roman', tamanho: 12.2, cor: COR.texto, alpha: 92 });
 
@@ -645,8 +953,8 @@
     d.texto('CARGA HORÁRIA · ' + String(opts.cargaHoraria || '0H 00M').toUpperCase(), 421, 253,
       { fonte: 'Helvetica', tamanho: 6.2, track: 2, cor: COR.ouroFosco, alpha: 80 });
 
-    diamantes(d, 421, 232);
-    assinaturas(d);
+    if (!arte) diamantes(d, 421, 232);
+    assinaturas(d, arte);
     rodapeCentro(d, opts);
   }
 
@@ -654,13 +962,14 @@
      Variante geral (AI Edu)
      ============================================================ */
   function montarGeral(d, opts) {
-    moldura(d, opts);
-    crachaLogo(d, opts.logo);
-    faixaMedalha(d);
+    var arte = !!opts.arte;
+    if (!arte) { moldura(d, opts); faixaMedalha(d); }
+    crachaLogo(d, opts.logo, arte);
 
     d.texto('CERTIFICADO DE', 421, 492, { fonte: 'Times-Bold', tamanho: 24, track: 3, cor: COR.marfim });
     textoGradiente(d, 'FORMAÇÃO COMPLETA', 421, 434, 40, 'Times-Bold', 1);
-    faixaTitulo(d, 402, 'certificado geral');
+    if (arte) d.texto('certificado geral', 421, 399, { fonte: 'Helvetica', tamanho: 9, track: 1.4, cor: COR.marfim });
+    else faixaTitulo(d, 402, 'certificado geral');
 
     d.texto('ESTE CERTIFICADO É CONCEDIDO A', 421, 372,
       { fonte: 'Helvetica', tamanho: 6.6, track: 2.6, cor: COR.marfim, alpha: 88 });
@@ -669,12 +978,14 @@
     var tamNome = 44;
     while (larguraTexto(nome, 'Times-Italic', tamNome) > 520 && tamNome > 20) tamNome -= 1;
     d.sombraTexto(nome, 421, 328, { fonte: 'Times-Italic', tamanho: tamNome, track: 0.4, cor: COR.marfim });
-    var meia = larguraTexto(nome, 'Times-Italic', tamNome) / 2 + 10;
-    floreio(d, 421 - meia, 320, -1);
-    floreio(d, 421 + meia, 320, 1);
+    if (!arte) {
+      var meia = larguraTexto(nome, 'Times-Italic', tamNome) / 2 + 10;
+      floreio(d, 421 - meia, 320, -1);
+      floreio(d, 421 + meia, 320, 1);
 
-    d.linha(421 - 160, 306, 421 + 160, 306, COR.ouro, 0.5, 55);
-    d.linha(421 - 160, 303.5, 421 + 160, 303.5, COR.neonQuente, 0.3, 45);
+      d.linha(421 - 160, 306, 421 + 160, 306, COR.ouro, 0.5, 55);
+      d.linha(421 - 160, 303.5, 421 + 160, 303.5, COR.neonQuente, 0.3, 45);
+    }
 
     d.texto('por ter concluído com êxito todas as trilhas da', 421, 288,
       { fonte: 'Times-Roman', tamanho: 11.5, cor: COR.texto, alpha: 92 });
@@ -682,8 +993,8 @@
     d.texto((opts.totalAulas || 0) + ' AULAS · ' + String(opts.cargaHoraria || '0H').toUpperCase() + ' DE FORMAÇÃO', 421, 253,
       { fonte: 'Helvetica', tamanho: 6.2, track: 2, cor: COR.ouroFosco, alpha: 80 });
 
-    diamantes(d, 421, 232);
-    assinaturas(d);
+    if (!arte) diamantes(d, 421, 232);
+    assinaturas(d, arte);
     rodapeCentro(d, opts);
   }
 
@@ -693,10 +1004,13 @@
   function montarPDF(opts) {
     opts = opts || {};
     if (!opts.codigo) opts.codigo = codigoAuto((opts.aluno || 'aluno') + (opts.variante || 'curso'));
+    var arte = opts.arte || arteDoCertificado(opts.variante === 'geral' ? 'geral' : 'curso');
+    var o = Object.assign({}, opts, { arte: arte });
     var d = new Desenho();
-    if (opts.variante === 'geral') montarGeral(d, opts);
-    else montarCurso(d, opts);
+    if (o.variante === 'geral') montarGeral(d, o);
+    else montarCurso(d, o);
     var conteudo = d.chama() + '\n';
+    if (arte) conteudo = 'q 842 0 0 595 0 0 cm /ImArte Do Q\n' + conteudo;
 
     var objetos = [];
     function obj(head, stream) { objetos.push({ head: head, stream: stream }); }
@@ -705,7 +1019,8 @@
     obj('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
     obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] ' +
       '/Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R /F4 8 0 R /F5 9 0 R >> ' +
-      (opts.logo ? '/XObject << /ImLogo 10 0 R >> ' : '') +
+      ((opts.logo || arte) ? '/XObject << ' + (arte ? '/ImArte __ARTE__ 0 R ' : '') +
+        (opts.logo ? '/ImLogo 10 0 R ' : '') + '>> ' : '') +
       '/Shading << /Sfundo 11 0 R /Shalo 12 0 R /Sgrad1 __GRAD1__ 0 R /Sgrad2 __GRAD2__ 0 R >> __EXTG__ >> ' +
       '/Contents 4 0 R >>');
     obj('<<', conteudo);
@@ -719,6 +1034,13 @@
     if (opts.logo) {
       obj('<< /Type /XObject /Subtype /Image /Width ' + opts.logo.w + ' /Height ' + opts.logo.h +
         ' /ColorSpace /DeviceRGB /BitsPerComponent 8' + (opts.logo.alpha ? ' /SMask __SMASK__ 0 R' : ''), opts.logo.rgb);
+    }
+
+    if (arte) {
+      var nArte = objetos.length + 1;
+      obj('<< /Type /XObject /Subtype /Image /Width ' + arte.w + ' /Height ' + arte.h +
+        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode', arte.jpeg);
+      objetos[2].head = objetos[2].head.replace('__ARTE__', String(nArte));
     }
 
     var t0 = cor('#0d0514'), t1 = cor('#010003');
@@ -886,6 +1208,7 @@
     gerar: gerar,
     baixar: baixar,
     carregarLogo: carregarLogo,
+    definirCanvas: definirCanvas,
     nomeArquivo: nomeArquivo,
     dataLonga: dataLonga,
     duracao: duracao,
