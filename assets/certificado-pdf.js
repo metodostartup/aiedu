@@ -272,6 +272,33 @@
     d.texto(escuro ? 'EXCELÊNCIA' : 'CERTIFICADO', x, y - r * 0.24, { fonte: 'Helvetica-Bold', tamanho: r * 0.1, track: r * 0.024, cor: COR.ouro });
   }
 
+  function seloQualidade(d, x, y, r) {
+    var i, a;
+    for (i = 0; i < 48; i++) {
+      var a0 = i * 2 * Math.PI / 48, a1 = (i + 0.55) * 2 * Math.PI / 48, a2 = (i + 1) * 2 * Math.PI / 48;
+      d.poligono([
+        [x + Math.cos(a0) * r * 0.88, y + Math.sin(a0) * r * 0.88],
+        [x + Math.cos(a1) * r * 1.06, y + Math.sin(a1) * r * 1.06],
+        [x + Math.cos(a2) * r * 0.88, y + Math.sin(a2) * r * 0.88]
+      ], i % 2 ? COR.ouroEscuro : COR.ouro, true, 0, i % 2 ? 70 : 100);
+    }
+    d.circulo(x, y, r * 0.89, COR.preto, true, 0, 0);
+    d.circulo(x, y, r * 0.89, COR.ouro, false, 1.7, 100);
+    d.circulo(x, y, r * 0.82, COR.ouroClaro, false, 0.35, 85);
+    d.circulo(x, y, r * 0.76, COR.ouroEscuro, false, 0.4, 70);
+    d.circulo(x, y, r * 0.7, cor('#150a13'), true, 0, 0);
+    for (i = 0; i < 20; i++) {
+      a = i * Math.PI * 2 / 20;
+      d.circulo(x + Math.cos(a) * r * 0.79, y + Math.sin(a) * r * 0.79, 0.65, COR.ouroFosco, true, 0, 75);
+    }
+    d.texto('AI EDU', x, y + r * 0.52, { fonte: 'Helvetica-Bold', tamanho: r * 0.105, track: r * 0.03, cor: COR.ouro });
+    d.linha(x - r * 0.3, y + r * 0.02, x - r * 0.06, y - r * 0.26, COR.ouroEscuro, r * 0.18, 100);
+    d.linha(x - r * 0.06, y - r * 0.26, x + r * 0.34, y + r * 0.3, COR.ouroEscuro, r * 0.18, 100);
+    d.linha(x - r * 0.3, y + r * 0.02, x - r * 0.06, y - r * 0.26, COR.ouroClaro, r * 0.11, 100);
+    d.linha(x - r * 0.06, y - r * 0.26, x + r * 0.34, y + r * 0.3, COR.ouroClaro, r * 0.11, 100);
+    d.texto('QUALIDADE', x, y - r * 0.55, { fonte: 'Helvetica-Bold', tamanho: r * 0.115, track: r * 0.028, cor: COR.ouroClaro });
+  }
+
   /* ============================================================
      Moldura / fundo
      ============================================================ */
@@ -292,23 +319,26 @@
   }
 
   function cantosNeon(d) {
-    // pirâmides em camadas, nas cores vivas do site
+    // pirâmides em ameixa profunda com facetas e filetes de ouro
     var camadas = [
-      { pts: [[22, 22], [300, 22], [22, 198]], c: cor('#ff7a18'), a: 45 },
-      { pts: [[22, 22], [228, 22], [22, 148]], c: COR.neonQuente, a: 55 },
-      { pts: [[22, 22], [156, 22], [22, 100]], c: COR.neon, a: 62 },
-      { pts: [[22, 22], [84, 22], [22, 62]], c: COR.ouroClaro, a: 38 }
+      { pts: [[22, 22], [300, 22], [22, 198]], c: cor('#240c2e'), a: 100 },
+      { pts: [[22, 22], [228, 22], [22, 148]], c: cor('#3a1050'), a: 100 },
+      { pts: [[22, 22], [156, 22], [22, 100]], c: cor('#561a6d'), a: 100 },
+      { pts: [[22, 22], [104, 22], [22, 76]], c: COR.ouroEscuro, a: 100 },
+      { pts: [[22, 22], [58, 22], [22, 44]], c: COR.ouroClaro, a: 100 }
     ];
-    var luzes = [COR.ouro, COR.ouroClaro, COR.marfim];
+    var luzes = [COR.ouro, COR.ouroClaro, COR.ouroClaro];
     for (var i = 0; i < camadas.length; i++) {
       d.poligono(camadas[i].pts, camadas[i].c, true, 0, camadas[i].a);
       d.poligono(camadas[i].pts.map(function (p) { return [842 - p[0], p[1]]; }), camadas[i].c, true, 0, camadas[i].a);
       if (i < 3) {
         var a = camadas[i].pts[1], b = camadas[i].pts[2];
-        d.linha(a[0], a[1], b[0], b[1], luzes[i], 0.55, 55);
-        d.linha(842 - a[0], a[1], 842 - b[0], b[1], luzes[i], 0.55, 55);
+        d.linha(a[0], a[1], b[0], b[1], luzes[i], 0.5, 55 + i * 15);
+        d.linha(842 - a[0], a[1], 842 - b[0], b[1], luzes[i], 0.5, 55 + i * 15);
       }
     }
+    d.linha(104, 22, 22, 76, COR.ouroClaro, 0.4, 70);
+    d.linha(842 - 104, 22, 842 - 22, 76, COR.ouroClaro, 0.4, 70);
   }
 
   function cinta(d, cx, cy, w, h, txt) {
@@ -329,17 +359,18 @@
   }
 
   function medalha(d, x, y, r) {
+    var rw = r * 0.62;
     // fita com duas faixas
-    d.poligono([[x - 17, 595], [x + 17, 595], [x + 17, y], [x - 17, y]], COR.neonQuente, true, 0, 55);
-    d.poligono([[x - 5, 595], [x + 5, 595], [x + 5, y], [x - 5, y]], COR.neon, true, 0, 45);
-    d.linha(x - 17, 595, x - 17, y, COR.ouro, 0.5, 80);
-    d.linha(x + 17, 595, x + 17, y, COR.ouro, 0.5, 80);
-    d.linha(x - 5, 595, x - 5, y, COR.ouroEscuro, 0.3, 55);
-    d.linha(x + 5, 595, x + 5, y, COR.ouroEscuro, 0.3, 55);
+    d.poligono([[x - rw, 595], [x + rw, 595], [x + rw, y], [x - rw, y]], COR.neonQuente, true, 0, 55);
+    d.poligono([[x - rw * 0.3, 595], [x + rw * 0.3, 595], [x + rw * 0.3, y], [x - rw * 0.3, y]], COR.neon, true, 0, 45);
+    d.linha(x - rw, 595, x - rw, y, COR.ouro, 0.5, 80);
+    d.linha(x + rw, 595, x + rw, y, COR.ouro, 0.5, 80);
+    d.linha(x - rw * 0.3, 595, x - rw * 0.3, y, COR.ouroEscuro, 0.3, 55);
+    d.linha(x + rw * 0.3, 595, x + rw * 0.3, y, COR.ouroEscuro, 0.3, 55);
     // ponta recortada
-    d.poligono([[x - 17, y], [x + 17, y], [x + 17, y - 50], [x, y - 36], [x - 17, y - 50]], COR.neonQuente, true, 0, 55);
-    d.linha(x - 17, y - 50, x, y - 36, COR.ouro, 0.5, 80);
-    d.linha(x + 17, y - 50, x, y - 36, COR.ouro, 0.5, 80);
+    d.poligono([[x - rw, y], [x + rw, y], [x + rw, y - r * 1.6], [x, y - r * 1.15], [x - rw, y - r * 1.6]], COR.neonQuente, true, 0, 55);
+    d.linha(x - rw, y - r * 1.6, x, y - r * 1.15, COR.ouro, 0.5, 80);
+    d.linha(x + rw, y - r * 1.6, x, y - r * 1.15, COR.ouro, 0.5, 80);
     // coroa de raios
     for (var i = 0; i < 44; i++) {
       var a0 = i * 2 * Math.PI / 44, a1 = (i + 0.55) * 2 * Math.PI / 44, a2 = (i + 1) * 2 * Math.PI / 44;
@@ -419,7 +450,8 @@
     d.texto('PLATAFORMA DE INTELIGÊNCIA ARTIFICIAL', 421, 500,
       { fonte: 'Helvetica', tamanho: 5.4, track: 2.2, cor: COR.ouroFosco, alpha: 80 });
 
-    medalha(d, 778, 500, 28);
+    medalha(d, 770, 496, 36);
+    seloQualidade(d, 68, 496, 34);
 
     tituloScript(d, tt.certificado, 421, 450, 44, '/Sgrad1');
     cinta(d, 421, 398, 262, 20, 'DE CONCLUSÃO DE CURSO');
@@ -475,7 +507,8 @@
     d.texto('CERTIFICADO OFICIAL', 421, 500,
       { fonte: 'Helvetica', tamanho: 5.4, track: 2.4, cor: COR.ouroFosco, alpha: 80 });
 
-    medalha(d, 778, 500, 28);
+    medalha(d, 770, 496, 36);
+    seloQualidade(d, 68, 496, 34);
 
     tituloScript(d, tt.formacao, 421, 452, 30, '/Sgrad2');
     cinta(d, 421, 404, 244, 20, 'CERTIFICADO GERAL');
