@@ -64,11 +64,11 @@ input,select,textarea{font-family:inherit;font-size:13.5px;color:var(--txt)}
   background:#050308;border-bottom:1px solid var(--borda)}
 .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--neon);opacity:.85}
 .brand{display:flex;align-items:center;gap:13px;flex-shrink:0}
-.logo-badge{display:flex;align-items:center;gap:7px;border:2px solid #fff;border-radius:10px;padding:4px 13px;
+.logo-badge{display:flex;align-items:center;gap:7px;border:0;padding:0;background:none;
   color:#fff;font-weight:800;font-size:17px;font-family:'Sora',sans-serif;letter-spacing:.06em;transition:var(--trans)}
-.logo-badge:hover{box-shadow:var(--glow)}
+.logo-badge:hover{filter:brightness(1.08) drop-shadow(0 0 10px rgba(162,60,255,.55))}
 .logo-badge .spark{color:var(--txt);font-size:11px}
-.logo-badge .logo-img{height:30px;width:auto;display:block;border-radius:3px}
+.logo-badge .logo-img{height:40px;width:auto;display:block;border-radius:0}
 .brand .onde{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
 .brand .onde em{font-style:normal;color:var(--txt)}
 .busca{flex:1;max-width:540px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--card-2);
