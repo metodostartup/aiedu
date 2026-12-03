@@ -318,27 +318,20 @@
     }
   }
 
-  function cantosNeon(d) {
-    // pirâmides em ameixa profunda com facetas e filetes de ouro
+  function cantosOuro(d) {
+    var q = QUADRO;
     var camadas = [
-      { pts: [[22, 22], [300, 22], [22, 198]], c: cor('#240c2e'), a: 100 },
-      { pts: [[22, 22], [228, 22], [22, 148]], c: cor('#3a1050'), a: 100 },
-      { pts: [[22, 22], [156, 22], [22, 100]], c: cor('#561a6d'), a: 100 },
-      { pts: [[22, 22], [104, 22], [22, 76]], c: COR.ouroEscuro, a: 100 },
-      { pts: [[22, 22], [58, 22], [22, 44]], c: COR.ouroClaro, a: 100 }
+      { p: [[q.x, q.y], [q.x + 176, q.y], [q.x, q.y + 118]], c: COR.ouroEscuro, a: 45 },
+      { p: [[q.x, q.y], [q.x + 112, q.y], [q.x, q.y + 74]], c: COR.ouro, a: 70 },
+      { p: [[q.x, q.y], [q.x + 52, q.y], [q.x, q.y + 34]], c: COR.ouroClaro, a: 96 }
     ];
-    var luzes = [COR.ouro, COR.ouroClaro, COR.ouroClaro];
     for (var i = 0; i < camadas.length; i++) {
-      d.poligono(camadas[i].pts, camadas[i].c, true, 0, camadas[i].a);
-      d.poligono(camadas[i].pts.map(function (p) { return [842 - p[0], p[1]]; }), camadas[i].c, true, 0, camadas[i].a);
-      if (i < 3) {
-        var a = camadas[i].pts[1], b = camadas[i].pts[2];
-        d.linha(a[0], a[1], b[0], b[1], luzes[i], 0.5, 55 + i * 15);
-        d.linha(842 - a[0], a[1], 842 - b[0], b[1], luzes[i], 0.5, 55 + i * 15);
-      }
+      var p = camadas[i].p;
+      d.poligono(p, camadas[i].c, true, 0, camadas[i].a);
+      d.poligono(p.map(function (v) { return [842 - v[0], v[1]]; }), camadas[i].c, true, 0, camadas[i].a);
+      d.linha(p[1][0], p[1][1], p[2][0], p[2][1], COR.ouroClaro, 0.45, 55);
+      d.linha(842 - p[1][0], p[1][1], 842 - p[2][0], p[2][1], COR.ouroClaro, 0.45, 55);
     }
-    d.linha(104, 22, 22, 76, COR.ouroClaro, 0.4, 70);
-    d.linha(842 - 104, 22, 842 - 22, 76, COR.ouroClaro, 0.4, 70);
   }
 
   function cinta(d, cx, cy, w, h, txt) {
@@ -398,21 +391,128 @@
       t.d + ' W n ' + res + ' sh Q');
   }
 
-  function moldura(d, opts) {
-    var geral = opts.variante === 'geral';
-    d.op('q 0 0 842 595 re W n /Sfundo sh Q');
-    d.op('q 0 0 842 595 re W n /Shalo sh Q');
-    raios(d, 421, 40, 74, 820, COR.ouro, 9);
-    cantosNeon(d);
-    d.contorno(22, 22, 798, 551, COR.ouro, 0.8, 88);
-    d.contorno(27, 27, 788, 541, COR.ouroEscuro, 0.35, 62);
-    if (geral) d.contorno(31, 31, 780, 533, COR.neon, 0.3, 38);
+  var QUADRO = { x: 40, y: 52, w: 762, h: 508, r: 28 };
+  var PARADAS = [cor('#ff7a18'), cor('#ff2d8a'), cor('#a23cff')];
+
+  function corGrad(t) {
+    t = Math.max(0, Math.min(1, t));
+    var i = t < 0.5 ? 0 : 1, f = t < 0.5 ? t / 0.5 : (t - 0.5) / 0.5;
+    var a = PARADAS[i], b = PARADAS[i + 1];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
   }
 
-  function divisor(d, y, largura, c) {
-    d.linha(421 - largura / 2, y, 421 - 7, y, c, 0.7, 85);
-    d.linha(421 + 7, y, 421 + largura / 2, y, c, 0.7, 85);
-    d.poligono([[421, y + 3.4], [425, y], [421, y - 3.4], [417, y]], c, true, 0, 100);
+  function caminhoArredondado(x, y, w, h, r) {
+    var k = 0.5522847498 * r;
+    return num(x + r) + ' ' + num(y) + ' m ' +
+      num(x + w - r) + ' ' + num(y) + ' l ' +
+      num(x + w - r + k) + ' ' + num(y) + ' ' + num(x + w) + ' ' + num(y + r - k) + ' ' + num(x + w) + ' ' + num(y + r) + ' c ' +
+      num(x + w) + ' ' + num(y + h - r) + ' l ' +
+      num(x + w) + ' ' + num(y + h - r + k) + ' ' + num(x + w - r + k) + ' ' + num(y + h) + ' ' + num(x + w - r) + ' ' + num(y + h) + ' c ' +
+      num(x + r) + ' ' + num(y + h) + ' l ' +
+      num(x + r - k) + ' ' + num(y + h) + ' ' + num(x) + ' ' + num(y + h - r + k) + ' ' + num(x) + ' ' + num(y + h - r) + ' c ' +
+      num(x) + ' ' + num(y + r) + ' l ' +
+      num(x) + ' ' + num(y + r - k) + ' ' + num(x + r - k) + ' ' + num(y) + ' ' + num(x + r) + ' ' + num(y) + ' c';
+  }
+
+  function tracoGradiente(d, x, y, w, h, r, largura, alpha) {
+    var caminho = caminhoArredondado(x, y, w, h, r), N = 60;
+    for (var i = 0; i < N; i++) {
+      var t0 = i / N, t1 = (i + 1) / N, c = corGrad((t0 + t1) / 2);
+      d.op('q ' + (alpha ? '/GS' + alpha + ' gs ' : '') + num(x + w * t0) + ' ' + num(y - 3) + ' ' +
+        num(w * (t1 - t0) + 0.8) + ' ' + num(h + 6) + ' re W n ' +
+        stroke(c) + ' ' + num(largura) + ' w 1 j ' + caminho + ' S Q');
+    }
+  }
+
+  function textoGradiente(d, txt, cx, y, tam, fonte, track) {
+    var w = larguraTexto(txt, fonte, tam) + track * Math.max(0, txt.length - 1);
+    var x0 = cx - w / 2, N = 64;
+    for (var i = 0; i < N; i++) {
+      var t0 = i / N, t1 = (i + 1) / N, c = corGrad((t0 + t1) / 2);
+      d.op('q ' + num(x0 + w * t0) + ' ' + num(y - tam * 0.38) + ' ' + num(w * (t1 - t0) + 0.9) + ' ' +
+        num(tam * 1.45) + ' re W n BT /' + FONTE_PDF[fonte] + ' ' + num(tam) + ' Tf ' + fill(c) +
+        (track ? ' ' + num(track) + ' Tc' : '') + ' 1 0 0 1 ' + num(x0) + ' ' + num(y) + ' Tm ' +
+        strPDF(txt) + ' Tj ET Q');
+    }
+  }
+
+  function estrelasFundo(d) {
+    var s = 20261203;
+    function rnd() { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }
+    var alfas = [12, 20, 38, 45, 55];
+    for (var i = 0; i < 150; i++) {
+      var x = 46 + rnd() * 750, y = 60 + rnd() * 488, r = 0.35 + rnd() * 1.0, p = rnd();
+      var c = p > 0.86 ? COR.neon : (p > 0.7 ? COR.ouroClaro : COR.marfim);
+      d.circulo(x, y, r, c, true, 0, alfas[Math.floor(rnd() * alfas.length)]);
+    }
+  }
+
+  function crachaLogo(d, logo) {
+    var cx = 421, cy = 546, w = 158, h = 50, x = cx - w / 2, y = cy - h / 2;
+    d.caminho(caminhoArredondado(x, y, w, h, 15), COR.fundoTopo, 0, true, 100);
+    d.caminho(caminhoArredondado(x, y, w, h, 15), COR.marfim, 1.2, false, 92);
+    d.caminho(caminhoArredondado(x + 3.4, y + 3.4, w - 6.8, h - 6.8, 12), COR.ouroFosco, 0.3, false, 60);
+    if (!logo) return;
+    var lw = 106, lh = lw * logo.h / logo.w;
+    d.op('q ' + num(lw) + ' 0 0 ' + num(lh) + ' ' + num(cx - lw / 2) + ' ' + num(cy - lh / 2) + ' cm /ImLogo Do Q');
+  }
+
+  function pontilhado(d, cx, y, meia) {
+    var n = 32, passo = (meia - 14) / n;
+    for (var i = 0; i < n; i++) {
+      var k = i;
+      [-1, 1].forEach(function (s) {
+        var px = cx + s * (14 + k * passo);
+        d.circulo(px, y, 1.3, corGrad((px - (cx - meia)) / (meia * 2)), true, 0, 80);
+      });
+    }
+    d.estrela(cx, y, 8.4, COR.ouro, 5, 70);
+    d.estrela(cx, y, 6.2, COR.ouroClaro, 5, 100);
+  }
+
+  function pilula(d, txt) {
+    var cx = 421, w = 486, h = 26, x = cx - w / 2, y = 30;
+    d.caminho(caminhoArredondado(x, y, w, h, 13), COR.preto, 0, true, 92);
+    d.caminho(caminhoArredondado(x, y, w, h, 13), COR.ouro, 0.9, false, 80);
+    d.caminho(caminhoArredondado(x + 3.4, y + 3.4, w - 6.8, h - 6.8, 10), COR.ouroEscuro, 0.3, false, 55);
+    d.texto(txt, cx, y + 9.4, { fonte: 'Helvetica', tamanho: 8, track: 0.3, cor: COR.marfim });
+  }
+
+  function assinaturas(d) {
+    var duplas = [
+      { cx: 318, rotulo: 'DIREÇÃO ACADÊMICA' },
+      { cx: 502, rotulo: 'COORDENAÇÃO DE CURSOS' }
+    ];
+    duplas.forEach(function (s) {
+      d.assinar(s.cx, 173, 18, COR.ouroClaro, 96);
+      d.linha(s.cx - 70, 166, s.cx + 70, 166, COR.ouro, 0.7, 75);
+      d.texto(s.rotulo, s.cx, 152, { fonte: 'Helvetica', tamanho: 6.6, track: 1.8, cor: COR.ouroFosco });
+    });
+  }
+
+  function blocoInfo(d, opts) {
+    var x = 640;
+    d.texto('Emitido em:', x, 198, { fonte: 'Helvetica', tamanho: 7, track: 0.5, cor: COR.ouroFosco });
+    d.texto(opts.data, x, 184, { fonte: 'Helvetica-Bold', tamanho: 10, cor: COR.marfim });
+    d.texto('Código de verificação:', x, 167, { fonte: 'Helvetica', tamanho: 7, track: 0.3, cor: COR.ouroFosco });
+    d.texto(opts.codigo, x, 154, { fonte: 'Helvetica-Bold', tamanho: 10.2, cor: COR.neonQuente });
+  }
+
+  function rodape(d) {
+    d.texto('Autenticidade verificável em aiedu.com.br', 421, 17,
+      { fonte: 'Helvetica', tamanho: 5.8, track: 1.2, cor: COR.ouroFosco, alpha: 70 });
+  }
+
+  function moldura(d, opts) {
+    var q = QUADRO, geral = opts.variante === 'geral';
+    d.op('q 0 0 842 595 re W n /Sfundo sh Q');
+    d.op('q 0 0 842 595 re W n /Shalo sh Q');
+    estrelasFundo(d);
+    tracoGradiente(d, q.x - 4, q.y - 4, q.w + 8, q.h + 8, q.r + 4, 7, 9);
+    tracoGradiente(d, q.x, q.y, q.w, q.h, q.r, 1.25, 100);
+    d.caminho(caminhoArredondado(q.x + 9, q.y + 9, q.w - 18, q.h - 18, q.r - 6), COR.ouroFosco, 0.3, false, 45);
+    if (geral) d.caminho(caminhoArredondado(q.x + 15, q.y + 15, q.w - 30, q.h - 30, q.r - 9), COR.neon, 0.3, false, 38);
+    cantosOuro(d);
   }
 
   function codigoAuto(s) {
@@ -440,56 +540,31 @@
 
   function montarCurso(d, opts) {
     moldura(d, opts);
-    var logo = opts.logo;
-    var tt = titulosCert();
+    crachaLogo(d, opts.logo);
 
-    if (logo) {
-      var lw = 104, lh = lw * logo.h / logo.w;
-      d.op('q ' + num(lw) + ' 0 0 ' + num(lh) + ' ' + num(421 - lw / 2) + ' 518 cm /ImLogo Do Q');
-    }
-    d.texto('PLATAFORMA DE INTELIGÊNCIA ARTIFICIAL', 421, 500,
-      { fonte: 'Helvetica', tamanho: 5.4, track: 2.2, cor: COR.ouroFosco, alpha: 80 });
+    d.texto('CERTIFICADO DE', 421, 490, { fonte: 'Helvetica-Bold', tamanho: 31, track: 0.6, cor: COR.marfim });
+    textoGradiente(d, 'CONCLUSÃO', 421, 424, 58, 'Helvetica-Bold', 0.4);
 
-    medalha(d, 770, 496, 36);
-    seloQualidade(d, 68, 496, 34);
-
-    tituloScript(d, tt.certificado, 421, 450, 44, '/Sgrad1');
-    cinta(d, 421, 398, 262, 20, 'DE CONCLUSÃO DE CURSO');
-
-    d.texto('ESTE CERTIFICADO É CONFERIDO A', 421, 370,
-      { fonte: 'Helvetica', tamanho: 6.4, track: 2.9, cor: COR.ouroFosco });
+    d.texto('Certificamos que', 421, 396, { fonte: 'Helvetica', tamanho: 13, cor: COR.textoSutil });
 
     var nome = (opts.aluno || 'Aluno AI Edu').trim();
-    var tamNome = 33;
-    while (larguraTexto(nome, 'Times-Bold', tamNome) > 600 && tamNome > 17) tamNome -= 1;
-    d.sombraTexto(nome, 421, 330, { fonte: 'Times-Bold', tamanho: tamNome, track: 0.4, cor: COR.marfim });
-    var linhaNome = Math.min(540, larguraTexto(nome, 'Times-Bold', tamNome) + 90);
-    d.linha(421 - linhaNome / 2, 313, 421 + linhaNome / 2, 313, COR.ouro, 0.7, 70);
+    var tamNome = 40;
+    while (larguraTexto(nome, 'Helvetica-Bold', tamNome) > 660 && tamNome > 20) tamNome -= 1;
+    d.sombraTexto(nome, 421, 350, { fonte: 'Helvetica-Bold', tamanho: tamNome, track: 0.2, cor: COR.marfim });
 
-    d.texto('concluiu integralmente a trilha', 421, 288, { fonte: 'Times-Italic', tamanho: 10.2, cor: COR.texto });
+    d.texto('concluiu com êxito o curso de', 421, 320, { fonte: 'Helvetica', tamanho: 13, cor: COR.texto });
 
     var curso = opts.curso || 'Trilha AI Edu';
-    var tamCurso = 19;
-    while (larguraTexto(curso, 'Times-Bold', tamCurso) > 600 && tamCurso > 12) tamCurso -= 0.5;
-    d.texto(curso, 421, 258, { fonte: 'Times-Bold', tamanho: tamCurso, track: 0.3, cor: COR.ouro });
+    var tamCurso = 21;
+    while (larguraTexto(curso, 'Helvetica-Bold', tamCurso) > 600 && tamCurso > 12) tamCurso -= 0.5;
+    d.texto(curso, 421, 292, { fonte: 'Helvetica-Bold', tamanho: tamCurso, track: 0.2, cor: COR.marfim, alpha: 96 });
 
-    d.texto('cumprindo todas as aulas e atividades propostas, com carga horária de ' + (opts.cargaHoraria || '0h 00m') + '.', 421, 235,
-      { fonte: 'Times-Roman', tamanho: 9.4, cor: COR.texto, alpha: 96 });
-    d.texto('Emitido em ' + opts.data + '.', 421, 217, { fonte: 'Times-Italic', tamanho: 9, cor: COR.textoSutil });
-
-    selo(d, 421, 140, 34, false);
-
-    d.assinar(232, 150, 20, COR.ouroClaro, 96);
-    d.linha(168, 146, 296, 146, COR.ouro, 0.7, 75);
-    d.texto('Direção Acadêmica', 232, 133, { fonte: 'Times-Italic', tamanho: 9.4, cor: COR.marfim });
-    d.texto('LEO SILVA · FUNDADOR', 232, 120, { fonte: 'Helvetica', tamanho: 5.8, track: 1.3, cor: COR.ouroFosco, alpha: 85 });
-
-    d.assinar(610, 150, 20, COR.ouroClaro, 96);
-    d.linha(546, 146, 674, 146, COR.ouro, 0.7, 75);
-    d.texto('Fundador · AI Edu', 610, 133, { fonte: 'Times-Italic', tamanho: 9.4, cor: COR.marfim });
-    d.texto('LEO SILVA', 610, 120, { fonte: 'Helvetica', tamanho: 5.8, track: 1.3, cor: COR.ouroFosco, alpha: 85 });
-
-    finais(d, opts);
+    pontilhado(d, 421, 262, 178);
+    selo(d, 132, 178, 40, false);
+    assinaturas(d);
+    blocoInfo(d, opts);
+    pilula(d, 'aiedu.com.br · Plataforma de Cursos de Inteligência Artificial');
+    rodape(d);
   }
 
   /* ============================================================
@@ -497,58 +572,29 @@
      ============================================================ */
   function montarGeral(d, opts) {
     moldura(d, opts);
-    var logo = opts.logo;
-    var tt = titulosCert();
+    crachaLogo(d, opts.logo);
 
-    if (logo) {
-      var lw = 100, lh = lw * logo.h / logo.w;
-      d.op('q ' + num(lw) + ' 0 0 ' + num(lh) + ' ' + num(421 - lw / 2) + ' 518 cm /ImLogo Do Q');
-    }
-    d.texto('CERTIFICADO OFICIAL', 421, 500,
-      { fonte: 'Helvetica', tamanho: 5.4, track: 2.4, cor: COR.ouroFosco, alpha: 80 });
+    d.texto('CERTIFICADO', 421, 490, { fonte: 'Helvetica-Bold', tamanho: 31, track: 0.8, cor: COR.marfim });
+    textoGradiente(d, 'FORMAÇÃO COMPLETA', 421, 428, 43, 'Helvetica-Bold', 0.3);
 
-    medalha(d, 770, 496, 36);
-    seloQualidade(d, 68, 496, 34);
-
-    tituloScript(d, tt.formacao, 421, 452, 30, '/Sgrad2');
-    cinta(d, 421, 404, 244, 20, 'CERTIFICADO GERAL');
-
-    d.texto('EM INTELIGÊNCIA ARTIFICIAL', 421, 384,
-      { fonte: 'Times-Italic', tamanho: 12.6, track: 3, cor: COR.ouro });
-
-    for (var s = 0; s < 5; s++) {
-      d.estrela(421 + (s - 2) * 22, 366, s === 2 ? 7 : 5.4, s === 2 ? COR.ouroClaro : COR.ouro, 5, 100);
-    }
-    divisor(d, 350, 300, COR.ouro);
-
-    d.texto('CONFERIDO A', 421, 332, { fonte: 'Helvetica', tamanho: 6.4, track: 2.9, cor: COR.ouroFosco });
+    d.texto('Certificamos que', 421, 400, { fonte: 'Helvetica', tamanho: 13, cor: COR.textoSutil });
 
     var nome = (opts.aluno || 'Aluno AI Edu').trim();
-    var tamNome = 35;
-    while (larguraTexto(nome, 'Times-Bold', tamNome) > 610 && tamNome > 18) tamNome -= 1;
-    d.sombraTexto(nome, 421, 292, { fonte: 'Times-Bold', tamanho: tamNome, track: 0.5, cor: COR.marfim });
-    var linhaNome = Math.min(560, larguraTexto(nome, 'Times-Bold', tamNome) + 100);
-    d.linha(421 - linhaNome / 2, 276, 421 + linhaNome / 2, 276, COR.ouro, 0.7, 70);
+    var tamNome = 40;
+    while (larguraTexto(nome, 'Helvetica-Bold', tamNome) > 660 && tamNome > 20) tamNome -= 1;
+    d.sombraTexto(nome, 421, 354, { fonte: 'Helvetica-Bold', tamanho: tamNome, track: 0.2, cor: COR.marfim });
 
-    var resumo = opts.resumo ||
-      'por concluir todas as trilhas da plataforma AI Edu, cumprindo ' + (opts.totalAulas || 0) + ' aulas e ' + (opts.cargaHoraria || '0h') + ' de formação.';
-    d.texto(resumo, 421, 255, { fonte: 'Times-Roman', tamanho: 10.2, cor: COR.texto, alpha: 96 });
-    d.texto('Emitido em ' + opts.data + ', como reconhecimento de excelência na formação em inteligência artificial.', 421, 237,
-      { fonte: 'Times-Italic', tamanho: 9.4, cor: COR.textoSutil });
+    d.texto('concluiu com êxito todas as trilhas da', 421, 324, { fonte: 'Helvetica', tamanho: 13, cor: COR.texto });
+    d.texto('Plataforma AI Edu', 421, 296, { fonte: 'Helvetica-Bold', tamanho: 21, cor: COR.marfim });
+    d.texto((opts.totalAulas || 0) + ' aulas · ' + (opts.cargaHoraria || '0h') + ' de formação', 421, 276,
+      { fonte: 'Helvetica', tamanho: 8, track: 1.1, cor: COR.ouroFosco });
 
-    selo(d, 421, 138, 34, true);
-
-    d.assinar(232, 150, 20, COR.ouroClaro, 96);
-    d.linha(168, 146, 296, 146, COR.ouro, 0.7, 75);
-    d.texto('Direção Acadêmica', 232, 133, { fonte: 'Times-Italic', tamanho: 9.4, cor: COR.marfim });
-    d.texto('LEO SILVA · FUNDADOR', 232, 120, { fonte: 'Helvetica', tamanho: 5.8, track: 1.3, cor: COR.ouroFosco, alpha: 85 });
-
-    d.assinar(610, 150, 20, COR.ouroClaro, 96);
-    d.linha(546, 146, 674, 146, COR.ouro, 0.7, 75);
-    d.texto('Fundador · AI Edu', 610, 133, { fonte: 'Times-Italic', tamanho: 9.4, cor: COR.marfim });
-    d.texto('LEO SILVA', 610, 120, { fonte: 'Helvetica', tamanho: 5.8, track: 1.3, cor: COR.ouroFosco, alpha: 85 });
-
-    finais(d, opts);
+    pontilhado(d, 421, 254, 178);
+    selo(d, 132, 174, 40, true);
+    assinaturas(d);
+    blocoInfo(d, opts);
+    pilula(d, 'aiedu.com.br · Plataforma de Cursos de Inteligência Artificial');
+    rodape(d);
   }
 
   /* ============================================================
