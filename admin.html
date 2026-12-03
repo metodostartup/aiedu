@@ -163,6 +163,8 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
         <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 10h6M9 14h3"/></svg>Prompts</a>
       <a class="sitem" data-p="ferramentas" href="#ferramentas" role="button" tabindex="0">
         <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Ferramentas</a>
+      <a class="sitem" data-p="presentes" href="#presentes" role="button" tabindex="0">
+        <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8S10.5 3 7.5 3a2.5 2.5 0 0 0 0 5z"/><path d="M12 8s1.5-5 4.5-5a2.5 2.5 0 0 1 0 5z"/></svg>Presentes</a>
       <a class="sitem" data-p="parceiros" href="#parceiros" role="button" tabindex="0">
         <svg viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 0 0 1.4 0l4.6-4.6a2 2 0 0 0 0-2.8l-2.6-2.6a2 2 0 0 0-2.8 0L12 10"/><path d="M7 7 4.4 9.6a2 2 0 0 0 0 2.8l2.6 2.6a2 2 0 0 0 2.8 0l1.2-1.2"/><path d="m8 8 4 4"/></svg>Produtos Parceiros</a>
       <a class="sitem" data-p="afiliados" href="#afiliados" role="button" tabindex="0">
@@ -368,6 +370,40 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
       <div class="cartao rolagem">
         <h3>Ferramentas cadastradas</h3>
         <table><thead><tr><th>Foto</th><th>Nome</th><th>Categoria</th><th>Entrega</th><th>Status</th><th></th></tr></thead><tbody id="tb-ferramentas"></tbody></table>
+      </div>
+    </section>
+
+    <!-- PRESENTES -->
+    <section class="painel" id="p-presentes">
+      <div class="pagehead"><div><h1>Presentes</h1><p>Brindes que aparecem em Presentes na área do aluno: foto, arquivo para download ou link.</p></div></div>
+      <div class="cartao">
+        <h3 id="form-presente-titulo">Novo presente</h3>
+        <form id="form-presente" class="grade">
+          <div class="campo" style="grid-column:1/-1"><label for="pr-titulo">Nome do presente</label><input id="pr-titulo" required maxlength="120" placeholder="ex.: Pack de 100 prompts de imagem"></div>
+          <div class="campo"><label for="pr-categoria">Categoria</label><input id="pr-categoria" maxlength="40" placeholder="ex.: Bônus, Template, Cupom"></div>
+          <div class="campo"><label for="pr-ordem">Ordem</label><input id="pr-ordem" type="number" value="0"></div>
+          <div class="campo"><label class="chk"><input id="pr-ativo" type="checkbox" checked> Visível na dashboard</label></div>
+          <div class="campo" style="grid-column:1/-1"><label for="pr-desc">Descrição</label><input id="pr-desc" maxlength="280" placeholder="Uma linha explicando o presente."></div>
+          <div class="campo" style="grid-column:1/-1"><label for="pr-imagem-file">Foto do card (PNG/JPG/WebP até 5 MB)</label>
+            <input id="pr-imagem-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif">
+            <input type="hidden" id="pr-imagem-url">
+            <div id="pr-imagem-preview"></div>
+            <div class="barra" id="pr-imagem-bar" hidden><i style="width:0%"></i></div>
+          </div>
+          <div class="campo"><label for="pr-arquivo-file">Arquivo para download (até 50 MB)</label>
+            <input id="pr-arquivo-file" type="file" accept=".pdf,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.webp">
+            <input type="hidden" id="pr-arquivo-url"><input type="hidden" id="pr-arquivo-nome">
+            <p id="pr-arquivo-info" style="font-size:11px;color:var(--mut);margin:6px 0 0"></p>
+            <div class="barra" id="pr-arquivo-bar" hidden><i style="width:0%"></i></div>
+          </div>
+          <div class="campo"><label for="pr-link">Ou link externo</label><input id="pr-link" type="url" placeholder="https://…"></div>
+          <button class="acao fim" type="submit" id="pr-salvar" style="grid-column:1/-1">Salvar presente</button>
+          <button type="button" class="acao" id="pr-cancelar" hidden style="grid-column:1/-1;margin-top:8px">Cancelar edição</button>
+        </form>
+      </div>
+      <div class="cartao rolagem">
+        <h3>Presentes cadastrados</h3>
+        <table><thead><tr><th>Foto</th><th>Nome</th><th>Categoria</th><th>Entrega</th><th>Status</th><th></th></tr></thead><tbody id="tb-presentes"></tbody></table>
       </div>
     </section>
 
@@ -653,7 +689,7 @@ document.getElementById('admin-backdrop').addEventListener('click',function(){
 });
 
 /* ---------- visão geral ---------- */
-function carregarTudo(){visao();cursos();skills();prompts();ferramentas();parceiros();afiliados();suporte();usuarios();pagamentos();gateway();certificados();}
+function carregarTudo(){visao();cursos();skills();prompts();ferramentas();presentes();parceiros();afiliados();suporte();usuarios();pagamentos();gateway();certificados();}
 function visao(){
   Promise.all([
     db().from('cursos').select('id',{count:'exact',head:true}),
@@ -661,9 +697,10 @@ function visao(){
     db().from('skills').select('id',{count:'exact',head:true}),
     db().from('prompts').select('id',{count:'exact',head:true}),
     db().from('perfis').select('id',{count:'exact',head:true}),
-    db().from('ferramentas').select('id',{count:'exact',head:true})
+    db().from('ferramentas').select('id',{count:'exact',head:true}),
+    db().from('presentes').select('id',{count:'exact',head:true})
   ]).then(function(rs){
-    var nomes=['Cursos','Aulas','Skills','Prompts','Usuários','Ferramentas'];
+    var nomes=['Cursos','Aulas','Skills','Prompts','Usuários','Ferramentas','Presentes'];
     document.getElementById('stats').innerHTML=rs.map(function(r,i){
       return '<div class="stat"><b>'+((r&&r.count!=null)?r.count:'—')+'</b><span>'+nomes[i]+'</span></div>';
     }).join('');
@@ -1159,6 +1196,106 @@ document.getElementById('tb-ferramentas').addEventListener('click',function(e){
     if(!confirm('Apagar esta ferramenta? O card sai da dashboard.'))return;
     db().from('ferramentas').delete().eq('id',b.dataset.apagar).then(function(r){
       if(r.error)return falha(r.error);msg('Ferramenta apagada.');ferramentas();visao();});
+  }
+});
+
+/* ============ PRESENTES ============ */
+var editandoPres=null;
+function presTipo(x){
+  var t=[];
+  if(x.arquivo_url)t.push('Download');
+  if(x.link_url)t.push('Link');
+  return t.length?t.join(' + '):'—';
+}
+function presentes(){
+  db().from('presentes').select('*').order('ordem',{ascending:true}).order('criado_em',{ascending:false}).then(function(r){
+    if(r.error)return falha(r.error);
+    document.getElementById('tb-presentes').innerHTML=(r.data||[]).map(function(f){
+      var foto=f.imagem_url
+        ? '<img src="'+esc(f.imagem_url)+'" alt="" style="width:56px;height:38px;object-fit:cover;border-radius:7px;border:1px solid var(--borda-forte)">'
+        : '<div style="width:56px;height:38px;border-radius:7px;display:grid;place-items:center;background:var(--grad);font-weight:800;color:#fff">'+esc((f.titulo||'?').charAt(0).toUpperCase())+'</div>';
+      return '<tr><td>'+foto+'</td><td><b>'+esc(f.titulo)+'</b></td><td>'+esc(f.categoria||'—')+'</td><td>'+presTipo(f)+'</td>'+
+        '<td>'+(f.ativo?'Visível':'Oculto')+'</td>'+
+        '<td><button class="acao mini ghost" data-pres-editar="'+f.id+'">Editar</button> '+
+        '<button class="acao mini perigo" data-pres-apagar="'+f.id+'">Apagar</button></td></tr>';
+    }).join('')||'<tr><td colspan="6" style="color:var(--mut)">Nenhum presente ainda.</td></tr>';
+  }).catch(falha);
+}
+function limparPresente(){
+  editandoPres=null;
+  document.getElementById('form-presente').reset();
+  document.getElementById('pr-ativo').checked=true;
+  set('pr-ordem','0');set('pr-imagem-url','');set('pr-arquivo-url','');set('pr-arquivo-nome','');set('pr-link','');
+  document.getElementById('pr-imagem-preview').innerHTML='';
+  document.getElementById('pr-arquivo-info').textContent='';
+  document.getElementById('pr-salvar').textContent='Salvar presente';
+  document.getElementById('form-presente-titulo').textContent='Novo presente';
+  document.getElementById('pr-cancelar').hidden=true;
+}
+document.getElementById('pr-imagem-file').addEventListener('change',function(){
+  var file=this.files[0];if(!file)return;
+  if(!/image\/(png|jpe?g|webp|avif)/.test(file.type)){this.value='';return falha(new Error('Use uma imagem PNG, JPG, WebP ou AVIF.'));}
+  if(file.size>5*1024*1024){this.value='';return falha(new Error('A foto deve ter no máximo 5 MB.'));}
+  var ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+  var path='imagens/'+Date.now()+'-'+(file.name.replace(/\.[^.]+$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)||'foto')+'.'+ext;
+  enviarStorage('presentes',path,file,'pr-imagem-bar',function(url){
+    set('pr-imagem-url',url);
+    document.getElementById('pr-imagem-preview').innerHTML='<img src="'+esc(url)+'" alt="" style="max-width:220px;border-radius:10px;border:1px solid var(--borda-forte);margin-top:8px">';
+    msg('Foto enviada — salve o presente.');
+  });
+});
+document.getElementById('pr-arquivo-file').addEventListener('change',function(){
+  var file=this.files[0];if(!file)return;
+  if(file.size>50*1024*1024){this.value='';return falha(new Error('O arquivo deve ter no máximo 50 MB.'));}
+  var ext=(file.name.split('.').pop()||'bin').toLowerCase();
+  var path='arquivos/'+Date.now()+'-'+(file.name.replace(/\.[^.]+$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)||'arquivo')+'.'+ext;
+  enviarStorage('presentes',path,file,'pr-arquivo-bar',function(url){
+    set('pr-arquivo-url',url);set('pr-arquivo-nome',file.name);
+    document.getElementById('pr-arquivo-info').textContent='Enviado: '+file.name;
+    msg('Arquivo enviado — salve o presente.');
+  });
+});
+document.getElementById('pr-cancelar').addEventListener('click',limparPresente);
+document.getElementById('form-presente').addEventListener('submit',function(e){
+  e.preventDefault();
+  var arquivo=val('pr-arquivo-url'),link=val('pr-link').trim();
+  if(!val('pr-titulo').trim())return falha(new Error('Digite o nome do presente.'));
+  if(!arquivo&&!link)return falha(new Error('Anexe um arquivo para download ou informe um link.'));
+  if(link&&!/^https?:\/\/[^\s]+$/i.test(link))return falha(new Error('O link precisa começar com https://.'));
+  var d={titulo:val('pr-titulo').trim(),categoria:val('pr-categoria').trim()||'Presente',
+    descricao:val('pr-desc').trim(),imagem_url:val('pr-imagem-url'),
+    arquivo_url:arquivo,arquivo_nome:val('pr-arquivo-nome'),
+    link_url:link,ativo:document.getElementById('pr-ativo').checked,
+    ordem:+val('pr-ordem')||0};
+  var q=editandoPres?db().from('presentes').update(d).eq('id',editandoPres):db().from('presentes').insert(d);
+  q.then(function(r){
+    if(r.error)return falha(r.error);
+    msg(editandoPres?'Presente atualizado.':'Presente criado.');
+    limparPresente();presentes();visao();
+  }).catch(falha);
+});
+document.getElementById('tb-presentes').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.presEditar){
+    db().from('presentes').select('*').eq('id',b.dataset.presEditar).single().then(function(r){
+      if(r.error)return falha(r.error);
+      var f=r.data;editandoPres=f.id;
+      set('pr-titulo',f.titulo);set('pr-categoria',f.categoria||'');set('pr-ordem',f.ordem||0);
+      document.getElementById('pr-desc').value=f.descricao||'';
+      document.getElementById('pr-ativo').checked=!!f.ativo;
+      set('pr-imagem-url',f.imagem_url||'');set('pr-arquivo-url',f.arquivo_url||'');
+      set('pr-arquivo-nome',f.arquivo_nome||'');set('pr-link',f.link_url||'');
+      document.getElementById('pr-imagem-preview').innerHTML=f.imagem_url?'<img src="'+esc(f.imagem_url)+'" alt="" style="max-width:220px;border-radius:10px;border:1px solid var(--borda-forte);margin-top:8px">':'';
+      document.getElementById('pr-arquivo-info').textContent=f.arquivo_nome?'Enviado: '+f.arquivo_nome:'';
+      document.getElementById('form-presente-titulo').textContent='Editando: '+f.titulo;
+      document.getElementById('pr-salvar').textContent='Salvar alterações';
+      document.getElementById('pr-cancelar').hidden=false;
+      irPara('presentes');
+    }).catch(falha);
+  } else if(b.dataset.presApagar){
+    if(!confirm('Apagar este presente? O card sai da dashboard.'))return;
+    db().from('presentes').delete().eq('id',b.dataset.presApagar).then(function(r){
+      if(r.error)return falha(r.error);msg('Presente apagado.');presentes();visao();}).catch(falha);
   }
 });
 

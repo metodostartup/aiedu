@@ -30,6 +30,7 @@
     { sec:'Bibliotecas' },
     { href:'cinema.html',    ic:'cinema',      t:'Cursos' },
     { href:'aplicativos.html', ic:'apps',    t:'Ferramentas' },
+    { href:'presentes.html',  ic:'presente',  t:'Presentes' },
     { href:'parceiros.html',  ic:'parceiro',   t:'Produtos Parceiros' },
     { href:'skills.html',    ic:'skills',      t:'Skills' },
     { href:'squads.html',    ic:'squads',      t:'Squads' },
