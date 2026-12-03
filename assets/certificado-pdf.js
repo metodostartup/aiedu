@@ -824,7 +824,7 @@
     /* selos laterais */
     function selo(cx, cy, r, t1, t2) {
       var fita = ctx.createLinearGradient(cx - r, cy, cx + r, cy + r * 1.6);
-      fita.addColorStop(0, '#9e1b52'); fita.addColorStop(0.6, QUENTE); fita.addColorStop(1, '#7a28c4');
+      fita.addColorStop(0, '#8a6a2f'); fita.addColorStop(0.5, '#f3dea2'); fita.addColorStop(1, '#a8812f');
       ctx.fillStyle = fita;
       ctx.beginPath();
       ctx.moveTo(cx - r * 0.62, cy + r * 0.55); ctx.lineTo(cx - r * 0.12, cy + r * 0.55);
@@ -836,40 +836,41 @@
       ctx.closePath(); ctx.fill();
 
       ctx.save();
-      ctx.shadowColor = 'rgba(201,164,76,0.45)'; ctx.shadowBlur = 10;
-      for (var k = 0; k < 36; k++) {
-        var b0 = k * 2 * Math.PI / 36, b1 = (k + 0.5) * 2 * Math.PI / 36, b2 = (k + 1) * 2 * Math.PI / 36;
+      ctx.shadowColor = 'rgba(247,231,187,0.75)'; ctx.shadowBlur = 14;
+      for (var k = 0; k < 44; k++) {
+        var b0 = k * 2 * Math.PI / 44, b1 = (k + 0.5) * 2 * Math.PI / 44, b2 = (k + 1) * 2 * Math.PI / 44;
         ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(b0) * r * 0.94, cy + Math.sin(b0) * r * 0.94);
-        ctx.lineTo(cx + Math.cos(b1) * r * 1.1, cy + Math.sin(b1) * r * 1.1);
-        ctx.lineTo(cx + Math.cos(b2) * r * 0.94, cy + Math.sin(b2) * r * 0.94);
+        ctx.moveTo(cx + Math.cos(b0) * r * 0.93, cy + Math.sin(b0) * r * 0.93);
+        ctx.lineTo(cx + Math.cos(b1) * r * 1.12, cy + Math.sin(b1) * r * 1.12);
+        ctx.lineTo(cx + Math.cos(b2) * r * 0.93, cy + Math.sin(b2) * r * 0.93);
         ctx.closePath();
         ctx.fillStyle = k % 2 ? OURO_ESCURO : ouroGrad(cx - r, cy - r, cx + r, cy + r);
         ctx.fill();
       }
       ctx.restore();
 
-      ctx.beginPath(); ctx.arc(cx, cy, r * 0.92, 0, 6.2832);
-      ctx.fillStyle = '#0b0410'; ctx.fill();
-      ctx.lineWidth = 1.6; ctx.strokeStyle = ouroGrad(cx - r, cy - r, cx + r, cy + r); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, 0, 6.2832);
-      ctx.lineWidth = 0.45; ctx.strokeStyle = 'rgba(247,231,187,0.8)'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.93, 0, 6.2832);
+      ctx.lineWidth = 2.4; ctx.strokeStyle = ouroGrad(cx - r, cy - r, cx + r, cy + r); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.86, 0, 6.2832);
+      ctx.lineWidth = 0.4; ctx.strokeStyle = 'rgba(247,231,187,0.85)'; ctx.stroke();
 
-      var gm = ctx.createRadialGradient(cx, cy - r * 0.3, 2, cx, cy, r * 0.8);
-      gm.addColorStop(0, '#2a1329'); gm.addColorStop(1, '#08030c');
-      ctx.beginPath(); ctx.arc(cx, cy, r * 0.76, 0, 6.2832); ctx.fillStyle = gm; ctx.fill();
+      var gm = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.32, 2, cx, cy, r * 0.84);
+      gm.addColorStop(0, '#fdf3d2'); gm.addColorStop(0.5, '#e6c782'); gm.addColorStop(1, '#a8812f');
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.8, 0, 6.2832); ctx.fillStyle = gm; ctx.fill();
+      ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(90,60,16,0.55)';
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.66, 0, 6.2832); ctx.stroke();
 
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = ouroGrad(cx - r * 0.5, 0, cx + r * 0.5, 0);
-      ctx.font = 'bold ' + Math.round(r * 0.42) + 'px Georgia, "Times New Roman", serif';
-      ctx.fillText(t1, cx, cy + r * 0.1);
-      ctx.fillStyle = OURO;
-      for (var e = 0; e < 3; e++) estrela(cx + (e - 1) * r * 0.22, cy - r * 0.3, r * 0.06, 5);
-      ctx.font = 'bold ' + Math.round(r * 0.17) + 'px Helvetica, Arial, sans-serif';
-      ctx.fillText(t2, cx, cy + r * 0.5);
+      ctx.fillStyle = '#2b0f24';
+      ctx.font = 'bold ' + Math.round(r * 0.4) + 'px Georgia, "Times New Roman", serif';
+      ctx.fillText(t1, cx, cy + r * 0.08);
+      for (var e = 0; e < 3; e++) estrela(cx + (e - 1) * r * 0.19, cy - r * 0.27, r * 0.055, 5);
+      ctx.fillStyle = '#3d1a12';
+      ctx.font = 'bold ' + Math.round(r * 0.155) + 'px Helvetica, Arial, sans-serif';
+      ctx.fillText(t2, cx, cy + r * 0.44);
     }
-    selo(112, 196, 30, 'AI EDU', 'OFICIAL');
-    selo(730, 196, 30, 'AI EDU', 'PREMIUM');
+    selo(108, 300, 38, 'AI EDU', 'OFICIAL');
+    selo(734, 300, 38, 'AI EDU', 'PREMIUM');
 
     /* faixa do subtítulo */
     ctx.save();
