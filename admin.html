@@ -569,6 +569,7 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
                   <select id="gw-provedor">
                     <option value="pix">PIX manual</option>
                     <option value="stripe">Stripe — Checkout (cartão e PIX)</option>
+                    <option value="abacatepay">AbacatePay — Checkout (PIX, cartão e boleto)</option>
                     <option value="mercadopago">Mercado Pago (em breve)</option>
                     <option value="pagseguro">PagSeguro (em breve)</option>
                     <option value="asaas">Asaas (em breve)</option>
@@ -608,6 +609,33 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
                       </div>
                     </div>
                     <div id="gw-stripe-status" class="gw-st" role="status" aria-live="polite"></div>
+                  </div>
+                </div>
+
+                <div class="campo" id="gw-abacate-wrap" style="grid-column:1/-1" hidden>
+                  <div class="gw-stripe">
+                    <div class="grade">
+                      <div class="campo" style="grid-column:1/-1">
+                        <label for="gw-abacate-key">Chave de API da AbacatePay</label>
+                        <input id="gw-abacate-key" type="password" autocomplete="new-password" maxlength="300" placeholder="sua chave de API (Configurações → Chaves de API)">
+                        <p class="gw-dica">Precisa das permissões CHECKOUT:CREATE e PRODUCT:CREATE. Só o admin consegue ler.</p>
+                      </div>
+                      <div class="campo" style="grid-column:1/-1">
+                        <label for="gw-abacate-secret">Secret do webhook</label>
+                        <input id="gw-abacate-secret" type="password" autocomplete="new-password" maxlength="200" placeholder="o mesmo secret que você põe na URL do webhook">
+                        <p class="gw-dica">A AbacatePay manda o secret na própria URL (<code>?webhookSecret=…</code>). Sem ele o pedido não é liberado.</p>
+                      </div>
+                      <div class="campo" style="grid-column:1/-1">
+                        <label for="gw-abacate-url">Endereço do webhook (cole na AbacatePay)</label>
+                        <div class="gw-linha">
+                          <input id="gw-abacate-url" readonly aria-label="Endereço do webhook AbacatePay">
+                          <button class="acao" type="button" id="gw-copiar-webhook-abacate">Copiar</button>
+                          <button class="acao" type="button" id="gw-abacate-testar">Testar conexão</button>
+                        </div>
+                        <p class="gw-dica">Evento usado para liberar o pedido: <code>checkout.completed</code>.</p>
+                      </div>
+                    </div>
+                    <div id="gw-abacate-status" class="gw-st" role="status" aria-live="polite"></div>
                   </div>
                 </div>
               </div>
@@ -1589,42 +1617,62 @@ function gwModoUI(){
   document.getElementById('gw-externo-wrap').hidden=!externo;
   document.getElementById('gw-interno-wrap').style.display=externo?'none':'';
 }
-var gwTem={sk:false,whsec:false,pk:false};
+var gwTem={sk:false,whsec:false,pk:false,abKey:false,abSecret:false};
 function gwProvedorUI(){
-  var stripe=(val('gw-provedor')||'pix')==='stripe';
+  var p=val('gw-provedor')||'pix';
+  var stripe=p==='stripe';
+  var abacate=p==='abacatepay';
   var wrap=document.getElementById('gw-stripe-wrap');if(wrap)wrap.hidden=!stripe;
+  var wrapA=document.getElementById('gw-abacate-wrap');if(wrapA)wrapA.hidden=!abacate;
   ['gw-pix-nome-wrap','gw-pix-cidade-wrap','gw-pix-chave-wrap','gw-pix-link-wrap','gw-chave-secreta-wrap'].forEach(function(id){
-    var el=document.getElementById(id);if(el)el.style.display=stripe?'none':'';
+    var el=document.getElementById(id);if(el)el.style.display=(stripe||abacate)?'none':'';
   });
+  if(abacate)gwWebhookUrlAbacate();
 }
 function gwWebhookUrl(){
   var el=document.getElementById('gw-webhook-url');
   if(el)el.value=location.origin+'/api/stripe/webhook';
   return el?el.value:'';
 }
+function gwWebhookUrlAbacate(){
+  var el=document.getElementById('gw-abacate-url');
+  if(!el)return '';
+  var secEl=document.getElementById('gw-abacate-secret');
+  var sec=secEl?(secEl.value||'').trim():'';
+  el.value=location.origin+'/api/abacatepay/webhook'+(sec?'?webhookSecret='+encodeURIComponent(sec):'');
+  return el.value;
+}
 function gateway(){
   db().from('gateway_config').select('*').eq('id',1).single().then(function(r){
     if(r.error)return falha(r.error);
     var g=r.data||{};
     var stripe=(g.provedor||'pix')==='stripe';
+    var abacate=(g.provedor||'')==='abacatepay';
     document.getElementById('gw-modo-'+(g.modo==='externo'?'externo':'interno')).checked=true;
     set('gw-url',g.url_externa||'');
     set('gw-provedor',g.provedor||'pix');
     set('gw-pix-nome',g.pix_nome||'');
     set('gw-pix-cidade',g.pix_cidade||'');
     set('gw-link',g.link_pagamento||'');
-    set('gw-chave-publica',stripe?'':(g.chave_publica||''));
-    set('gw-chave-secreta',stripe?'':(g.chave_secreta||''));
+    set('gw-chave-publica',(stripe||abacate)?'':(g.chave_publica||''));
+    set('gw-chave-secreta',(stripe||abacate)?'':(g.chave_secreta||''));
     gwTem.sk=stripe&&!!g.chave_secreta;
     gwTem.pk=stripe&&!!g.chave_publica;
     gwTem.whsec=stripe&&!!g.webhook_secret;
+    gwTem.abKey=abacate&&!!g.chave_secreta;
+    gwTem.abSecret=abacate&&!!g.webhook_secret;
     var sk=document.getElementById('gw-stripe-sk');
     var pk=document.getElementById('gw-stripe-pk');
     var wh=document.getElementById('gw-stripe-whsec');
     if(sk){sk.value='';sk.placeholder=gwTem.sk?'salvo ('+String(g.chave_secreta).slice(-4)+') — deixe vazio para manter':'sk_test_… enquanto testa, sk_live_… em produção';}
     if(pk){pk.value=stripe?(g.chave_publica||''):'';}
     if(wh){wh.value='';wh.placeholder=gwTem.whsec?'salvo ('+String(g.webhook_secret).slice(-4)+') — deixe vazio para manter':'whsec_…';}
+    var akEl=document.getElementById('gw-abacate-key');
+    var asEl=document.getElementById('gw-abacate-secret');
+    if(akEl){akEl.value='';akEl.placeholder=gwTem.abKey?'salvo ('+String(g.chave_secreta).slice(-4)+') — deixe vazio para manter':'sua chave de API (Configurações → Chaves de API)';}
+    if(asEl){asEl.value=abacate?(g.webhook_secret||''):'';}
     gwWebhookUrl();
+    gwWebhookUrlAbacate();
     gwModoUI();
     gwProvedorUI();
     gwAviso(g);
@@ -1641,6 +1689,8 @@ function gwAviso(g){
     el.textContent='Ativo: o plano leva ao checkout interno, com PIX. Os pedidos abertos aparecem na lista abaixo.';
   }else if(g.provedor==='stripe'){
     el.textContent='Ativo: o plano abre o Checkout da Stripe (cartão e PIX). O webhook libera o pedido sozinho assim que o pagamento é confirmado.';
+  }else if(g.provedor==='abacatepay'){
+    el.textContent='Ativo: o plano abre o Checkout da AbacatePay (PIX, cartão e boleto). O webhook checkout.completed libera o pedido automaticamente.';
   }else{
     el.textContent='Checkout interno com '+g.provedor+': as credenciais ficam salvas; a cobrança automática desse provedor será ligada na integração.';
   }
@@ -1682,6 +1732,36 @@ function gwStripeTestar(){
     if(box)box.innerHTML='<div class="linha"><span class="erro">✕</span><span>'+esc(e.message||'Falha ao testar.')+'</span></div><div class="linha"><span class="nao">•</span><span>Se a rota /api não responder, publique o site (commit novo) para as funções subirem na Vercel.</span></div>';
   });
 }
+function gwAbacatePintar(d){
+  var box=document.getElementById('gw-abacate-status');if(!box)return;
+  var out=[];
+  function linha(estado,txt){out.push('<div class="linha"><span class="'+estado+'">'+(estado==='ok'?'✓':estado==='erro'?'✕':'•')+'</span><span>'+txt+'</span></div>');}
+  var c=d.chaves||{};
+  if(c.api)linha('ok','Chave de API encontrada ('+(c.origem&&c.origem.chave==='painel'?'no painel':'na Vercel')+').');
+  else linha('nao','Falta a chave de API da AbacatePay. Salve abaixo.');
+  if(c.webhook)linha('ok','Secret do webhook configurado.');
+  else linha('nao','Falta o secret do webhook.');
+  if(d.servidor&&d.servidor.service_role)linha('ok','Servidor com service_role: consegue liberar pedidos sozinho.');
+  else linha('nao','Falta a variável SUPABASE_SERVICE_ROLE_KEY nas Environment Variables da Vercel.');
+  if(d.erro)linha('erro',esc(d.erro));
+  if(d.produto)linha('ok','Produto do plano na AbacatePay: '+esc(d.produto.nome||d.produto.id));
+  if(d.webhook_registado===true)linha('ok','Webhook registado na AbacatePay.');
+  else if(d.webhook_registado===false)linha('nao','Webhook ainda não registado: cole o endereço acima em AbacatePay → Webhooks.');
+  if(c.api&&c.webhook&&d.servidor&&d.servidor.service_role)linha('ok','Tudo pronto: o checkout interno cobra pela AbacatePay.');
+  box.innerHTML=out.join('');
+}
+function gwAbacateTestar(){
+  var box=document.getElementById('gw-abacate-status');
+  if(box)box.innerHTML='<div class="linha"><span class="nao">•</span><span>Testando conexão com a AbacatePay…</span></div>';
+  window.db.auth.getSession().then(function(s){
+    var tok=s&&s.data&&s.data.session?s.data.session.access_token:'';
+    return fetch('/api/abacatepay/status',{headers:{Authorization:'Bearer '+tok},cache:'no-store'});
+  }).then(function(r){
+    return r.json().then(function(d){if(!r.ok)throw new Error(d.erro||('Falha '+r.status));return d;});
+  }).then(gwAbacatePintar).catch(function(e){
+    if(box)box.innerHTML='<div class="linha"><span class="erro">✕</span><span>'+esc(e.message||'Falha ao testar.')+'</span></div><div class="linha"><span class="nao">•</span><span>Se a rota /api não responder, publique o site (commit novo) para as funções subirem na Vercel.</span></div>';
+  });
+}
 function gwPedidosCarregar(){
   return db().from('pedidos').select('*').order('criado_em',{ascending:false}).limit(100).then(function(r){
     if(r.error)return falha(r.error);
@@ -1716,6 +1796,7 @@ function gwPedidosCarregar(){
     var provedor=val('gw-provedor')||'pix';
     if(!externo&&provedor==='pix'&&!val('gw-chave-publica')){msg('Informe a chave PIX para o checkout interno.','erro');return;}
     if(!externo&&provedor==='stripe'&&!val('gw-stripe-sk')&&!gwTem.sk){msg('Informe a chave secreta da Stripe (sk_…).','erro');return;}
+    if(!externo&&provedor==='abacatepay'&&!val('gw-abacate-key')&&!gwTem.abKey){msg('Informe a chave de API da AbacatePay.','erro');return;}
     var v={id:1,modo:externo?'externo':'interno',url_externa:url||null,provedor:provedor,
       pix_nome:val('gw-pix-nome')||null,pix_cidade:val('gw-pix-cidade')||null,
       link_pagamento:val('gw-link')||null,atualizado_em:new Date().toISOString()};
@@ -1723,12 +1804,19 @@ function gwPedidosCarregar(){
       if(val('gw-stripe-pk'))v.chave_publica=val('gw-stripe-pk');
       if(val('gw-stripe-sk'))v.chave_secreta=val('gw-stripe-sk');
       if(val('gw-stripe-whsec'))v.webhook_secret=val('gw-stripe-whsec');
+    }else if(provedor==='abacatepay'){
+      v.chave_publica=null;
+      if(val('gw-abacate-key'))v.chave_secreta=val('gw-abacate-key');
+      if(val('gw-abacate-secret'))v.webhook_secret=val('gw-abacate-secret');
     }else{
       v.chave_publica=val('gw-chave-publica')||null;
       v.chave_secreta=val('gw-chave-secreta')||null;
       v.webhook_secret='';
     }
     db().from('gateway_config').upsert(v).then(function(r){
+      if(r.error&&(r.error.code==='23514'||/check constraint/i.test((r.error.message||'')+' '+(r.error.details||'')))){
+        return falha({message:'O banco ainda não aceita AbacatePay. Aplique supabase/migrations/0015_abacatepay.sql no SQL Editor do Supabase e salve de novo.'});
+      }
       if(r.error&&/webhook_secret/i.test((r.error.message||'')+' '+(r.error.details||''))){
         var v2=Object.assign({},v);delete v2.webhook_secret;
         return db().from('gateway_config').upsert(v2).then(function(r2){
@@ -1741,17 +1829,23 @@ function gwPedidosCarregar(){
       if(r.error)return falha(r.error);
       gwTem.sk=gwTem.sk||!!v.chave_secreta;
       gwTem.whsec=gwTem.whsec||!!v.webhook_secret;
+      gwTem.abKey=gwTem.abKey||!!v.chave_secreta;
       msg('Gateway salvo.');gwAviso(v);
       if(provedor==='stripe')gwStripeTestar();
+      if(provedor==='abacatepay')gwAbacateTestar();
     }).catch(falha);
   });
   var provEl=document.getElementById('gw-provedor');
   if(provEl)provEl.addEventListener('change',gwProvedorUI);
   var testarEl=document.getElementById('gw-stripe-testar');
   if(testarEl)testarEl.addEventListener('click',gwStripeTestar);
-  var copiarEl=document.getElementById('gw-copiar-webhook');
-  if(copiarEl)copiarEl.addEventListener('click',function(){
-    var u=gwWebhookUrl();
+  var testarAb=document.getElementById('gw-abacate-testar');
+  if(testarAb)testarAb.addEventListener('click',gwAbacateTestar);
+  var secAb=document.getElementById('gw-abacate-secret');
+  if(secAb)secAb.addEventListener('input',gwWebhookUrlAbacate);
+  var copiarAb=document.getElementById('gw-copiar-webhook-abacate');
+  if(copiarAb)copiarAb.addEventListener('click',function(){
+    var u=gwWebhookUrlAbacate();
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(u).then(function(){msg('Endereço do webhook copiado.');},function(){msg('Copie manualmente: '+u,'erro');});
     }else msg('Copie manualmente: '+u);

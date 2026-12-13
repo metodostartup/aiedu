@@ -108,8 +108,7 @@ function credenciais(gateway) {
   };
 }
 
-function modoDaChave(secret) {
-  if (!secret) return null;
+function modoDaChave(secret) {  if (!secret) return null;
   if (/^sk_live_|^rk_live_/.test(secret)) return 'live';
   if (/^sk_test_|^rk_test_/.test(secret)) return 'test';
   return 'desconhecido';
@@ -147,6 +146,57 @@ async function stripe(metodo, caminho, pares, secret) {
     throw e;
   }
   return dados;
+}
+
+/* ---------- AbacatePay ---------- */
+
+function credenciaisAbacate(g) {
+  const gw = g || {};
+  const doBanco = (gw.provedor || '') === 'abacatepay';
+  const db = {
+    chave: doBanco ? String(gw.chave_secreta || '').trim() : '',
+    webhook: doBanco ? String(gw.webhook_secret || '').trim() : '',
+  };
+  const env = {
+    chave: (process.env.ABACATE_API_KEY || '').trim(),
+    webhook: (process.env.ABACATE_WEBHOOK_SECRET || '').trim(),
+  };
+  return {
+    chave: db.chave || env.chave,
+    webhook: db.webhook || env.webhook,
+    origem: {
+      chave: db.chave ? 'painel' : (env.chave ? 'vercel' : null),
+      webhook: db.webhook ? 'painel' : (env.webhook ? 'vercel' : null),
+    },
+  };
+}
+
+const ABACATE_BASE = 'https://api.abacatepay.com/v2';
+
+async function abacate(metodo, caminho, corpo, chave) {
+  const r = await fetch(ABACATE_BASE + caminho, {
+    method: metodo,
+    headers: {
+      Authorization: 'Bearer ' + chave,
+      'Content-Type': 'application/json',
+    },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  const texto = await r.text();
+  let dados = null;
+  try { dados = texto ? JSON.parse(texto) : null; } catch (e) { /* idem */ }
+  if (!r.ok || (dados && dados.success === false)) {
+    let msg = dados && dados.error;
+    if (msg && typeof msg === 'object') msg = msg.message || msg.error || JSON.stringify(msg);
+    if (!msg) msg = 'AbacatePay respondeu ' + r.status;
+    throw new ErroApi(String(msg), r.status === 401 ? 401 : 502, 'abacatepay');
+  }
+  return dados || {};
+}
+
+async function marcarPedido(referencia, status, dados, provedor) {
+  const patch = Object.assign({ status, provedor }, dados);
+  return sbPatch('pedidos?referencia=eq.' + encodeURIComponent(referencia) + '&status=eq.pendente', patch, SERVICE_KEY);
 }
 
 /* ---------- assinatura do webhook ---------- */
@@ -265,6 +315,9 @@ module.exports = {
   lerGateway,
   lerPlano,
   credenciais,
+  credenciaisAbacate,
+  abacate,
+  marcarPedido,
   modoDaChave,
   mascarar,
   stripe,

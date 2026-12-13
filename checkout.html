@@ -299,33 +299,35 @@ dialog.pop::backdrop{background:rgba(4,1,7,.82);backdrop-filter:blur(6px)}
     $('r-preco').textContent=dinheiro(plano.preco);
     $('r-parc').textContent=plano.parcelas?('ou '+plano.parcelas):'';
     $('r-garantia').textContent=plano.garantia_dias+' dias de garantia.';
-    $('btn-pagar').textContent=gateway.provedor==='stripe'?'Pagar com cartão ou PIX':(gateway.provedor==='pix'?'Gerar pagamento PIX':'Ir para o pagamento');
+    $('btn-pagar').textContent=gateway.provedor==='stripe'?'Pagar com cartão ou PIX':(gateway.provedor==='abacatepay'?'Pagar com PIX, cartão ou boleto':(gateway.provedor==='pix'?'Gerar pagamento PIX':'Ir para o pagamento'));
     var nota=$('form-nota');
     if(gateway.provedor==='stripe'){
       nota.textContent='Você será levado ao ambiente seguro da Stripe. Nenhum dado de cartão passa por esta página.';
+    }else if(gateway.provedor==='abacatepay'){
+      nota.textContent='Você será levado ao checkout da AbacatePay (PIX, cartão ou boleto). Nenhum dado de cartão passa por esta página.';
     }else if(gateway.provedor!=='pix'){
       nota.textContent='Provedor selecionado: '+gateway.provedor+'. Se o pagamento online ainda não estiver ativo, o pedido fica registrado e o suporte envia o link.';
     }
   }
 
-  function irParaStripe(p){
+  function irParaPagamento(p,rota,provedor){
     var ref=(p&&p.referencia)||'';
     var btn=$('btn-pagar');
-    if(btn)btn.textContent='Abrindo a Stripe…';
-    return fetch('/api/stripe/checkout',{
+    if(btn)btn.textContent='Abrindo '+provedor+'…';
+    return fetch(rota,{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({referencia:ref,email:($('f-email').value||'').trim()})
     }).then(function(r){
       return r.text().then(function(t){
         var d=null;try{d=JSON.parse(t);}catch(e){}
-        if(!r.ok||!d||!d.url)throw new Error((d&&d.erro)||('A Stripe respondeu '+r.status+'.'));
+        if(!r.ok||!d||!d.url)throw new Error((d&&d.erro)||(provedor+' respondeu '+r.status+'.'));
         return d;
       });
     }).then(function(d){
       window.location.assign(d.url);
     }).catch(function(e){
-      falhar('O pedido '+(ref||'')+' ficou registrado, mas o pagamento pela Stripe não abriu: '+(e.message||'erro')+'. Envie esse código no suporte para liberarmos manualmente.');
+      falhar('O pedido '+(ref||'')+' ficou registrado, mas o pagamento pela '+provedor+' não abriu: '+(e.message||'erro')+'. Envie esse código no suporte para liberarmos manualmente.');
     });
   }
 
@@ -344,7 +346,8 @@ dialog.pop::backdrop{background:rgba(4,1,7,.82);backdrop-filter:blur(6px)}
     var btn=$('btn-pagar');btn.disabled=true;var rotulo=btn.textContent;btn.textContent='Gerando pedido…';
     api('rpc/criar_pedido',{p_nome:nome,p_email:email,p_cpf:$('f-cpf').value.trim()||null,p_telefone:$('f-tel').value.trim()||null})
       .then(function(p){
-        if(gateway.provedor==='stripe')return irParaStripe(p);
+        if(gateway.provedor==='stripe')return irParaPagamento(p,'/api/stripe/checkout','Stripe');
+        if(gateway.provedor==='abacatepay')return irParaPagamento(p,'/api/abacatepay/checkout','AbacatePay');
         mostrar('st-sucesso');
         $('s-ref').textContent='Pedido '+((p&&p.referencia)||'—');
         $('s-valor').textContent='Valor: '+dinheiro((p&&p.valor)||plano.preco);
