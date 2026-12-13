@@ -183,6 +183,21 @@ dialog.pop::backdrop{background:rgba(4,1,7,.82);backdrop-filter:blur(6px)}
       </ol>
       <a class="btn ghost" href="/dashboard">Ir para a área do aluno</a>
     </div>
+
+    <div class="estado" id="st-pago" hidden aria-live="polite">
+      <div class="centro">
+        <div class="check" aria-hidden="true">✓</div>
+        <h3 style="font-size:19px">Pagamento enviado para a Stripe</h3>
+        <p class="micro" style="max-width:400px">O acesso é liberado automaticamente no mesmo e-mail assim que a Stripe confirma o pagamento.</p>
+      </div>
+      <p class="numero centro" id="pago-ref">—</p>
+      <ol class="passos">
+        <li><b>1.</b> Cartão: a confirmação costuma ser imediata.</li>
+        <li><b>2.</b> PIX: a Stripe confirma em segundos depois da transferência.</li>
+        <li><b>3.</b> Se algo travar, envie o código acima no <a href="/suporte" style="color:#ffb46b;text-decoration:underline">Suporte Chat</a>.</li>
+      </ol>
+      <a class="btn ghost" href="/dashboard">Ir para a área do aluno</a>
+    </div>
   </section>
 </main>
 
@@ -194,9 +209,15 @@ dialog.pop::backdrop{background:rgba(4,1,7,.82);backdrop-filter:blur(6px)}
   var plano={preco:497,parcelas:'12x R$ 48,63',garantia_dias:7,nome:'Vitalício'};
   var gateway={modo:'interno',provedor:'pix',chave_publica:'',pix_nome:'',link_pagamento:''};
 
+  function parametro(nome){
+    try{return new URLSearchParams(window.location.search).get(nome)||'';}catch(e){return '';}
+  }
+  var pagamentoPago=parametro('pago')==='1';
+  var pagamentoCancelado=parametro('cancelado')==='1';
+
   var $=function(id){return document.getElementById(id);};
   function mostrar(id){
-    ['st-carregando','st-erro','form-checkout','st-sucesso'].forEach(function(k){
+    ['st-carregando','st-erro','form-checkout','st-sucesso','st-pago'].forEach(function(k){
       var el=$(k);if(el)el.hidden=(k!==id);
     });
   }
@@ -247,6 +268,16 @@ dialog.pop::backdrop{background:rgba(4,1,7,.82);backdrop-filter:blur(6px)}
         gateway.link_pagamento=g.link_pagamento||'';
       }
       pintar();
+      if(pagamentoPago){
+        mostrar('st-pago');
+        $('pago-ref').textContent=parametro('ref')?('Pedido '+parametro('ref')):'—';
+        document.title='Pagamento recebido — AI Edu';
+        return;
+      }
+      if(pagamentoCancelado){
+        falhar('O pagamento foi cancelado na Stripe e nenhum valor foi cobrado. Você pode tentar de novo quando quiser.');
+        return;
+      }
       if(gateway.modo==='externo'&&gateway.url_externa){
         window.location.replace(gateway.url_externa);
         return;
@@ -268,11 +299,34 @@ dialog.pop::backdrop{background:rgba(4,1,7,.82);backdrop-filter:blur(6px)}
     $('r-preco').textContent=dinheiro(plano.preco);
     $('r-parc').textContent=plano.parcelas?('ou '+plano.parcelas):'';
     $('r-garantia').textContent=plano.garantia_dias+' dias de garantia.';
-    $('btn-pagar').textContent=gateway.provedor==='pix'?'Gerar pagamento PIX':'Ir para o pagamento';
+    $('btn-pagar').textContent=gateway.provedor==='stripe'?'Pagar com cartão ou PIX':(gateway.provedor==='pix'?'Gerar pagamento PIX':'Ir para o pagamento');
     var nota=$('form-nota');
-    if(gateway.provedor!=='pix'){
+    if(gateway.provedor==='stripe'){
+      nota.textContent='Você será levado ao ambiente seguro da Stripe. Nenhum dado de cartão passa por esta página.';
+    }else if(gateway.provedor!=='pix'){
       nota.textContent='Provedor selecionado: '+gateway.provedor+'. Se o pagamento online ainda não estiver ativo, o pedido fica registrado e o suporte envia o link.';
     }
+  }
+
+  function irParaStripe(p){
+    var ref=(p&&p.referencia)||'';
+    var btn=$('btn-pagar');
+    if(btn)btn.textContent='Abrindo a Stripe…';
+    return fetch('/api/stripe/checkout',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({referencia:ref,email:($('f-email').value||'').trim()})
+    }).then(function(r){
+      return r.text().then(function(t){
+        var d=null;try{d=JSON.parse(t);}catch(e){}
+        if(!r.ok||!d||!d.url)throw new Error((d&&d.erro)||('A Stripe respondeu '+r.status+'.'));
+        return d;
+      });
+    }).then(function(d){
+      window.location.assign(d.url);
+    }).catch(function(e){
+      falhar('O pedido '+(ref||'')+' ficou registrado, mas o pagamento pela Stripe não abriu: '+(e.message||'erro')+'. Envie esse código no suporte para liberarmos manualmente.');
+    });
   }
 
   $('form-checkout').addEventListener('submit',function(e){
@@ -290,6 +344,7 @@ dialog.pop::backdrop{background:rgba(4,1,7,.82);backdrop-filter:blur(6px)}
     var btn=$('btn-pagar');btn.disabled=true;var rotulo=btn.textContent;btn.textContent='Gerando pedido…';
     api('rpc/criar_pedido',{p_nome:nome,p_email:email,p_cpf:$('f-cpf').value.trim()||null,p_telefone:$('f-tel').value.trim()||null})
       .then(function(p){
+        if(gateway.provedor==='stripe')return irParaStripe(p);
         mostrar('st-sucesso');
         $('s-ref').textContent='Pedido '+((p&&p.referencia)||'—');
         $('s-valor').textContent='Valor: '+dinheiro((p&&p.valor)||plano.preco);

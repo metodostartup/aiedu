@@ -137,6 +137,15 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
 .gw-modo span{display:block;font-size:12.5px;line-height:1.55;color:var(--mut)}
 .gw-modo b{display:block;font-size:13.5px;color:var(--txt);margin-bottom:3px}
 .gw-modo em{font-style:normal}
+.gw-stripe{border:1px solid rgba(162,60,255,.3);border-radius:14px;padding:16px;background:linear-gradient(160deg,rgba(162,60,255,.09),rgba(255,122,24,.05));display:grid;gap:14px}
+.gw-dica{font-size:11.5px;color:var(--mut);margin:6px 0 0;line-height:1.55}
+.gw-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gw-linha input{flex:1;min-width:200px}
+.gw-st{font-size:12.5px;display:grid;gap:7px}
+.gw-st .linha{display:flex;gap:9px;align-items:flex-start;line-height:1.5}
+.gw-st .ok{color:#39d98a;font-weight:700}
+.gw-st .nao{color:#ffb46b;font-weight:700}
+.gw-st .erro{color:#ff6b81;font-weight:700}
 #tb-pedidos td{font-size:12.5px;vertical-align:top}
 #tb-pedidos .acao{padding:5px 9px;font-size:11px}
 #tb-pedidos .st{font-weight:700;text-transform:capitalize}
@@ -558,18 +567,49 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
               <div class="grade">
                 <div class="campo"><label for="gw-provedor">Provedor</label>
                   <select id="gw-provedor">
-                    <option value="pix">PIX manual (ativo)</option>
-                    <option value="mercadopago">Mercado Pago (em integração)</option>
-                    <option value="stripe">Stripe (em integração)</option>
-                    <option value="pagseguro">PagSeguro (em integração)</option>
-                    <option value="asaas">Asaas (em integração)</option>
+                    <option value="pix">PIX manual</option>
+                    <option value="stripe">Stripe — Checkout (cartão e PIX)</option>
+                    <option value="mercadopago">Mercado Pago (em breve)</option>
+                    <option value="pagseguro">PagSeguro (em breve)</option>
+                    <option value="asaas">Asaas (em breve)</option>
                   </select>
                 </div>
-                <div class="campo"><label for="gw-pix-nome">Nome do recebedor (PIX)</label><input id="gw-pix-nome" maxlength="60" placeholder="Leo Silva"></div>
-                <div class="campo"><label for="gw-pix-cidade">Cidade (PIX)</label><input id="gw-pix-cidade" maxlength="40" placeholder="SÃO PAULO"></div>
-                <div class="campo" style="grid-column:1/-1"><label for="gw-chave-publica">Chave PIX ou public key</label><input id="gw-chave-publica" maxlength="200" placeholder="e-mail, telefone, CPF/CNPJ ou chave aleatória"></div>
-                <div class="campo" style="grid-column:1/-1"><label for="gw-chave-secreta">Chave secreta / access token</label><input id="gw-chave-secreta" type="password" autocomplete="new-password" maxlength="300" placeholder="guardada só para o admin"><p style="font-size:11.5px;color:var(--mut);margin:6px 0 0">Fica no banco com acesso restrito ao admin. É usada quando a cobrança online do provedor for ligada.</p></div>
-                <div class="campo" style="grid-column:1/-1"><label for="gw-link">Link de pagamento do provedor (opcional)</label><input id="gw-link" type="url" maxlength="400" placeholder="https://…"></div>
+                <div class="campo" id="gw-pix-nome-wrap"><label for="gw-pix-nome">Nome do recebedor (PIX)</label><input id="gw-pix-nome" maxlength="60" placeholder="Leo Silva"></div>
+                <div class="campo" id="gw-pix-cidade-wrap"><label for="gw-pix-cidade">Cidade (PIX)</label><input id="gw-pix-cidade" maxlength="40" placeholder="SÃO PAULO"></div>
+                <div class="campo" id="gw-pix-chave-wrap" style="grid-column:1/-1"><label for="gw-chave-publica">Chave PIX</label><input id="gw-chave-publica" maxlength="200" placeholder="e-mail, telefone, CPF/CNPJ ou chave aleatória"></div>
+                <div class="campo" id="gw-pix-link-wrap" style="grid-column:1/-1"><label for="gw-link">Link de pagamento do provedor (opcional)</label><input id="gw-link" type="url" maxlength="400" placeholder="https://…"></div>
+                <div class="campo" id="gw-chave-secreta-wrap" style="grid-column:1/-1"><label for="gw-chave-secreta">Chave secreta / access token</label><input id="gw-chave-secreta" type="password" autocomplete="new-password" maxlength="300" placeholder="guardada só para o admin"><p style="font-size:11.5px;color:var(--mut);margin:6px 0 0">Fica no banco com acesso restrito ao admin.</p></div>
+
+                <div class="campo" id="gw-stripe-wrap" style="grid-column:1/-1" hidden>
+                  <div class="gw-stripe">
+                    <div class="grade">
+                      <div class="campo" style="grid-column:1/-1">
+                        <label for="gw-stripe-sk">Chave secreta da Stripe (sk_…)</label>
+                        <input id="gw-stripe-sk" type="password" autocomplete="new-password" maxlength="300" placeholder="sk_test_… enquanto testa, sk_live_… em produção">
+                        <p class="gw-dica">É ela que cria a sessão de pagamento no servidor. Só o admin consegue ler.</p>
+                      </div>
+                      <div class="campo" style="grid-column:1/-1">
+                        <label for="gw-stripe-pk">Chave publicável (pk_…)</label>
+                        <input id="gw-stripe-pk" maxlength="300" placeholder="pk_test_… ou pk_live_…">
+                      </div>
+                      <div class="campo" style="grid-column:1/-1">
+                        <label for="gw-stripe-whsec">Segredo de assinatura do webhook (whsec_…)</label>
+                        <input id="gw-stripe-whsec" type="password" autocomplete="new-password" maxlength="300" placeholder="whsec_…">
+                        <p class="gw-dica">Sem ele o pedido não pode ser liberado automaticamente depois do pagamento.</p>
+                      </div>
+                      <div class="campo" style="grid-column:1/-1">
+                        <label for="gw-webhook-url">Endereço do webhook (cole na Stripe)</label>
+                        <div class="gw-linha">
+                          <input id="gw-webhook-url" readonly aria-label="Endereço do webhook">
+                          <button class="acao" type="button" id="gw-copiar-webhook">Copiar</button>
+                          <button class="acao" type="button" id="gw-stripe-testar">Testar conexão</button>
+                        </div>
+                        <p class="gw-dica">Na Stripe: Desenvolvedores → Webhooks → Adicionar destino → estes eventos: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, checkout.session.expired.</p>
+                      </div>
+                    </div>
+                    <div id="gw-stripe-status" class="gw-st" role="status" aria-live="polite"></div>
+                  </div>
+                </div>
               </div>
             </div>
             <button class="acao fim" type="submit" style="grid-column:1/-1">Salvar gateway</button>
@@ -1549,19 +1589,44 @@ function gwModoUI(){
   document.getElementById('gw-externo-wrap').hidden=!externo;
   document.getElementById('gw-interno-wrap').style.display=externo?'none':'';
 }
+var gwTem={sk:false,whsec:false,pk:false};
+function gwProvedorUI(){
+  var stripe=(val('gw-provedor')||'pix')==='stripe';
+  var wrap=document.getElementById('gw-stripe-wrap');if(wrap)wrap.hidden=!stripe;
+  ['gw-pix-nome-wrap','gw-pix-cidade-wrap','gw-pix-chave-wrap','gw-pix-link-wrap','gw-chave-secreta-wrap'].forEach(function(id){
+    var el=document.getElementById(id);if(el)el.style.display=stripe?'none':'';
+  });
+}
+function gwWebhookUrl(){
+  var el=document.getElementById('gw-webhook-url');
+  if(el)el.value=location.origin+'/api/stripe/webhook';
+  return el?el.value:'';
+}
 function gateway(){
   db().from('gateway_config').select('*').eq('id',1).single().then(function(r){
     if(r.error)return falha(r.error);
     var g=r.data||{};
+    var stripe=(g.provedor||'pix')==='stripe';
     document.getElementById('gw-modo-'+(g.modo==='externo'?'externo':'interno')).checked=true;
     set('gw-url',g.url_externa||'');
     set('gw-provedor',g.provedor||'pix');
     set('gw-pix-nome',g.pix_nome||'');
     set('gw-pix-cidade',g.pix_cidade||'');
-    set('gw-chave-publica',g.chave_publica||'');
-    set('gw-chave-secreta',g.chave_secreta||'');
     set('gw-link',g.link_pagamento||'');
+    set('gw-chave-publica',stripe?'':(g.chave_publica||''));
+    set('gw-chave-secreta',stripe?'':(g.chave_secreta||''));
+    gwTem.sk=stripe&&!!g.chave_secreta;
+    gwTem.pk=stripe&&!!g.chave_publica;
+    gwTem.whsec=stripe&&!!g.webhook_secret;
+    var sk=document.getElementById('gw-stripe-sk');
+    var pk=document.getElementById('gw-stripe-pk');
+    var wh=document.getElementById('gw-stripe-whsec');
+    if(sk){sk.value='';sk.placeholder=gwTem.sk?'salvo ('+String(g.chave_secreta).slice(-4)+') — deixe vazio para manter':'sk_test_… enquanto testa, sk_live_… em produção';}
+    if(pk){pk.value=stripe?(g.chave_publica||''):'';}
+    if(wh){wh.value='';wh.placeholder=gwTem.whsec?'salvo ('+String(g.webhook_secret).slice(-4)+') — deixe vazio para manter':'whsec_…';}
+    gwWebhookUrl();
     gwModoUI();
+    gwProvedorUI();
     gwAviso(g);
     return gwPedidosCarregar();
   }).catch(falha);
@@ -1574,9 +1639,48 @@ function gwAviso(g){
     el.textContent='Marque externo e salve o link: sem link o botão volta para o checkout interno.';
   }else if((g.provedor||'pix')==='pix'){
     el.textContent='Ativo: o plano leva ao checkout interno, com PIX. Os pedidos abertos aparecem na lista abaixo.';
+  }else if(g.provedor==='stripe'){
+    el.textContent='Ativo: o plano abre o Checkout da Stripe (cartão e PIX). O webhook libera o pedido sozinho assim que o pagamento é confirmado.';
   }else{
     el.textContent='Checkout interno com '+g.provedor+': as credenciais ficam salvas; a cobrança automática desse provedor será ligada na integração.';
   }
+}
+function gwStripeStatus(estado,texto){
+  var box=document.getElementById('gw-stripe-status');if(!box)return;
+  box.innerHTML='<div class="linha"><span class="'+estado+'">'+(estado==='ok'?'✓':estado==='erro'?'✕':'•')+'</span><span>'+texto+'</span></div>';
+}
+function gwStripePintar(d){
+  var box=document.getElementById('gw-stripe-status');if(!box)return;
+  var out=[];
+  function linha(estado,txt){out.push('<div class="linha"><span class="'+estado+'">'+(estado==='ok'?'✓':estado==='erro'?'✕':'•')+'</span><span>'+txt+'</span></div>');}
+  var c=d.chaves||{};
+  if(c.secreta)linha('ok','Chave secreta encontrada ('+(c.origem&&c.origem.secret==='painel'?'no painel':'na Vercel')+', modo '+(c.modoChave||'?')+').');
+  else linha('nao','Falta a chave secreta (sk_…). Salve abaixo.');
+  if(c.webhook)linha('ok','Segredo do webhook configurado.');
+  else linha('nao','Falta o segredo do webhook (whsec_…).');
+  if(d.servidor&&d.servidor.service_role)linha('ok','Servidor com service_role: consegue liberar pedidos sozinho.');
+  else linha('nao','Falta a variável SUPABASE_SERVICE_ROLE_KEY nas Environment Variables da Vercel.');
+  if(d.erro)linha('erro',esc(d.erro));
+  if(d.conta){
+    linha('ok','Conta '+esc(d.conta.id)+' · '+esc(d.conta.pais||'—')+' · '+(d.conta.recebimentos_ativos?'recebimentos ativos':'recebimentos bloqueados pela Stripe'));
+    if(d.conta.pix)linha('ok','PIX habilitado na conta.');
+  }
+  if(d.webhook_registado===true)linha('ok','Webhook registado na Stripe.');
+  else if(d.webhook_registado===false)linha('nao','Webhook ainda não registado na Stripe: cole o endereço acima em Desenvolvedores → Webhooks.');
+  if(c.secreta&&c.webhook&&d.servidor&&d.servidor.service_role)linha('ok','Tudo pronto: o checkout interno cobra pela Stripe.');
+  box.innerHTML=out.join('');
+}
+function gwStripeTestar(){
+  gwStripeStatus('nao','Testando conexão com a Stripe…');
+  window.db.auth.getSession().then(function(s){
+    var tok=s&&s.data&&s.data.session?s.data.session.access_token:'';
+    return fetch('/api/stripe/status',{headers:{Authorization:'Bearer '+tok},cache:'no-store'});
+  }).then(function(r){
+    return r.json().then(function(d){if(!r.ok)throw new Error(d.erro||('Falha '+r.status));return d;});
+  }).then(gwStripePintar).catch(function(e){
+    var box=document.getElementById('gw-stripe-status');
+    if(box)box.innerHTML='<div class="linha"><span class="erro">✕</span><span>'+esc(e.message||'Falha ao testar.')+'</span></div><div class="linha"><span class="nao">•</span><span>Se a rota /api não responder, publique o site (commit novo) para as funções subirem na Vercel.</span></div>';
+  });
 }
 function gwPedidosCarregar(){
   return db().from('pedidos').select('*').order('criado_em',{ascending:false}).limit(100).then(function(r){
@@ -1609,15 +1713,48 @@ function gwPedidosCarregar(){
     var externo=document.getElementById('gw-modo-externo').checked;
     var url=val('gw-url');
     if(externo&&!/^https:\/\/[^\s]+$/i.test(url)){msg('Informe o link do checkout externo começando com https://.','erro');return;}
-    if(!externo&&!val('gw-chave-publica')){msg('Informe a chave PIX (ou a public key do provedor) para o checkout interno.','erro');return;}
-    var v={id:1,modo:externo?'externo':'interno',url_externa:url||null,provedor:val('gw-provedor')||'pix',
-      chave_publica:val('gw-chave-publica')||null,chave_secreta:val('gw-chave-secreta')||null,
+    var provedor=val('gw-provedor')||'pix';
+    if(!externo&&provedor==='pix'&&!val('gw-chave-publica')){msg('Informe a chave PIX para o checkout interno.','erro');return;}
+    if(!externo&&provedor==='stripe'&&!val('gw-stripe-sk')&&!gwTem.sk){msg('Informe a chave secreta da Stripe (sk_…).','erro');return;}
+    var v={id:1,modo:externo?'externo':'interno',url_externa:url||null,provedor:provedor,
       pix_nome:val('gw-pix-nome')||null,pix_cidade:val('gw-pix-cidade')||null,
       link_pagamento:val('gw-link')||null,atualizado_em:new Date().toISOString()};
+    if(provedor==='stripe'){
+      if(val('gw-stripe-pk'))v.chave_publica=val('gw-stripe-pk');
+      if(val('gw-stripe-sk'))v.chave_secreta=val('gw-stripe-sk');
+      if(val('gw-stripe-whsec'))v.webhook_secret=val('gw-stripe-whsec');
+    }else{
+      v.chave_publica=val('gw-chave-publica')||null;
+      v.chave_secreta=val('gw-chave-secreta')||null;
+      v.webhook_secret='';
+    }
     db().from('gateway_config').upsert(v).then(function(r){
+      if(r.error&&/webhook_secret/i.test((r.error.message||'')+' '+(r.error.details||''))){
+        var v2=Object.assign({},v);delete v2.webhook_secret;
+        return db().from('gateway_config').upsert(v2).then(function(r2){
+          if(r2.error)return falha(r2.error);
+          msg('Gateway salvo. Falta aplicar a migração 0014 no banco para guardar o segredo do webhook.');
+          gwTem.sk=gwTem.sk||!!v2.chave_secreta;
+          gwAviso(v2);
+        });
+      }
       if(r.error)return falha(r.error);
+      gwTem.sk=gwTem.sk||!!v.chave_secreta;
+      gwTem.whsec=gwTem.whsec||!!v.webhook_secret;
       msg('Gateway salvo.');gwAviso(v);
+      if(provedor==='stripe')gwStripeTestar();
     }).catch(falha);
+  });
+  var provEl=document.getElementById('gw-provedor');
+  if(provEl)provEl.addEventListener('change',gwProvedorUI);
+  var testarEl=document.getElementById('gw-stripe-testar');
+  if(testarEl)testarEl.addEventListener('click',gwStripeTestar);
+  var copiarEl=document.getElementById('gw-copiar-webhook');
+  if(copiarEl)copiarEl.addEventListener('click',function(){
+    var u=gwWebhookUrl();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(u).then(function(){msg('Endereço do webhook copiado.');},function(){msg('Copie manualmente: '+u,'erro');});
+    }else msg('Copie manualmente: '+u);
   });
   ['gw-modo-interno','gw-modo-externo'].forEach(function(id){
     document.getElementById(id).addEventListener('change',gwModoUI);
