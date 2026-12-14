@@ -48,6 +48,8 @@
     { "source": "/suporte", "destination": "/suporte.html" },
     { "source": "/ferramentas", "destination": "/aplicativos.html" },
     { "source": "/presentes", "destination": "/presentes.html" },
-    { "source": "/checkout", "destination": "/checkout.html" }
+    { "source": "/checkout", "destination": "/checkout.html" },
+    { "source": "/contato/:slug", "destination": "/captura.html" },
+    { "source": "/captura", "destination": "/captura.html" }
   ]
 }

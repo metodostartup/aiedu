@@ -174,6 +174,8 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
         <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Ferramentas</a>
       <a class="sitem" data-p="presentes" href="#presentes" role="button" tabindex="0">
         <svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/><path d="M12 8S10.5 3 7.5 3a2.5 2.5 0 0 0 0 5z"/><path d="M12 8s1.5-5 4.5-5a2.5 2.5 0 0 1 0 5z"/></svg>Presentes</a>
+      <a class="sitem" data-p="captura" href="#captura" role="button" tabindex="0">
+        <svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></svg>Captura</a>
       <a class="sitem" data-p="parceiros" href="#parceiros" role="button" tabindex="0">
         <svg viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 0 0 1.4 0l4.6-4.6a2 2 0 0 0 0-2.8l-2.6-2.6a2 2 0 0 0-2.8 0L12 10"/><path d="M7 7 4.4 9.6a2 2 0 0 0 0 2.8l2.6 2.6a2 2 0 0 0 2.8 0l1.2-1.2"/><path d="m8 8 4 4"/></svg>Produtos Parceiros</a>
       <a class="sitem" data-p="afiliados" href="#afiliados" role="button" tabindex="0">
@@ -413,6 +415,64 @@ dialog.modal h3{margin:0 0 16px;color:#fff;font-size:17px}
       <div class="cartao rolagem">
         <h3>Presentes cadastrados</h3>
         <table><thead><tr><th>Foto</th><th>Nome</th><th>Categoria</th><th>Entrega</th><th>Status</th><th></th></tr></thead><tbody id="tb-presentes"></tbody></table>
+      </div>
+    </section>
+
+    <!-- CAPTURA -->
+    <section class="painel" id="p-captura">
+      <div class="pagehead"><div><h1>Captura</h1><p>Cada captura cria uma página pública em <b>/contato/&lt;link&gt;</b> que pede nome, e-mail e WhatsApp e entrega um arquivo ou link.</p></div></div>
+
+      <div class="cartao">
+        <h3 id="form-captura-titulo">Nova captura</h3>
+        <form id="form-captura" class="grade">
+          <div class="campo"><label for="cp-nome">Nome da captura</label>
+            <input id="cp-nome" required maxlength="90" placeholder="ex.: Skill Grátis" autocomplete="off"></div>
+          <div class="campo"><label for="cp-slug">Endereço da página</label>
+            <input id="cp-slug" required maxlength="60" placeholder="skill-gratis" autocomplete="off" pattern="[a-z0-9]+(-[a-z0-9]+)*">
+            <p id="cp-url" style="font-size:11.5px;color:var(--mut);margin:6px 0 0">/contato/skill-gratis</p>
+          </div>
+          <div class="campo" style="grid-column:1/-1"><label for="cp-headline">Headline (título grande da página)</label>
+            <input id="cp-headline" required maxlength="140" placeholder="ex.: Baixe grátis a Skill de IA que escreve por você"></div>
+          <div class="campo" style="grid-column:1/-1"><label for="cp-sub">Sub-headline</label>
+            <input id="cp-sub" maxlength="220" placeholder="ex.: Preencha abaixo e receba o material completo no seu WhatsApp."></div>
+          <div class="campo" style="grid-column:1/-1"><label for="cp-desc">O que o lead recebe (aparece na confirmação)</label>
+            <input id="cp-desc" maxlength="240" placeholder="ex.: O arquivo com a Skill pronta para colar no seu ChatGPT."></div>
+          <div class="campo"><label for="cp-botao">Texto do botão</label>
+            <input id="cp-botao" maxlength="40" placeholder="Quero receber" value="Quero receber"></div>
+          <div class="campo"><label class="chk"><input id="cp-ativo" type="checkbox" checked> Página publicada</label></div>
+          <div class="campo" style="grid-column:1/-1"><label for="cp-imagem-file">Imagem do topo (opcional, PNG/JPG/WebP até 5 MB)</label>
+            <input id="cp-imagem-file" type="file" accept="image/png,image/jpeg,image/webp,image/avif">
+            <input type="hidden" id="cp-imagem-url">
+            <div id="cp-imagem-preview"></div>
+            <div class="barra" id="cp-imagem-bar" hidden><i style="width:0%"></i></div>
+          </div>
+          <div class="campo"><label for="cp-arquivo-file">Entrega: arquivo para download (até 50 MB)</label>
+            <input id="cp-arquivo-file" type="file" accept=".pdf,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.webp">
+            <input type="hidden" id="cp-arquivo-url"><input type="hidden" id="cp-arquivo-nome">
+            <p id="cp-arquivo-info" style="font-size:11px;color:var(--mut);margin:6px 0 0"></p>
+            <div class="barra" id="cp-arquivo-bar" hidden><i style="width:0%"></i></div>
+          </div>
+          <div class="campo"><label for="cp-link">Entrega: ou link</label>
+            <input id="cp-link" type="url" placeholder="https://…">
+            <p style="font-size:11px;color:var(--mut);margin:6px 0 0">Se preencher os dois, o lead vê o download e o link.</p>
+          </div>
+          <button class="acao fim" type="submit" id="cp-salvar" style="grid-column:1/-1">Criar captura</button>
+          <button type="button" class="acao" id="cp-cancelar" hidden style="grid-column:1/-1;margin-top:8px">Cancelar edição</button>
+        </form>
+      </div>
+
+      <div class="cartao rolagem">
+        <h3>Capturas criadas</h3>
+        <table><thead><tr><th>Captura</th><th>Página</th><th>Headline</th><th>Entrega</th><th>Leads</th><th>Status</th><th></th></tr></thead><tbody id="tb-capturas"></tbody></table>
+      </div>
+
+      <div class="cartao rolagem">
+        <div class="linha-cabeca" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+          <h3 style="margin:0">Contatos capturados</h3>
+          <select id="cp-filtro" style="margin-left:auto;min-width:190px"><option value="">Todas as capturas</option></select>
+          <button class="acao mini ghost" type="button" id="cp-exportar">Exportar CSV</button>
+        </div>
+        <table><thead><tr><th>Data</th><th>Nome</th><th>E-mail</th><th>WhatsApp</th><th>Captura</th><th></th></tr></thead><tbody id="tb-leads"></tbody></table>
       </div>
     </section>
 
@@ -757,7 +817,7 @@ document.getElementById('admin-backdrop').addEventListener('click',function(){
 });
 
 /* ---------- visão geral ---------- */
-function carregarTudo(){visao();cursos();skills();prompts();ferramentas();presentes();parceiros();afiliados();suporte();usuarios();pagamentos();gateway();certificados();}
+function carregarTudo(){visao();cursos();skills();prompts();ferramentas();presentes();capturas();parceiros();afiliados();suporte();usuarios();pagamentos();gateway();certificados();}
 function visao(){
   Promise.all([
     db().from('cursos').select('id',{count:'exact',head:true}),
@@ -1440,6 +1500,214 @@ document.getElementById('tb-parceiros').addEventListener('click',function(e){
     if(!confirm('Apagar este parceiro?'))return;
     db().from('parceiros').delete().eq('id',b.dataset.parcApagar).then(function(r){
       if(r.error)return falha(r.error);msg('Parceiro apagado.');parceiros();});
+  }
+});
+
+/* ============ CAPTURA ============ */
+var editandoCap=null, slugManual=false, leadsCache=[], capturasCache=[];
+
+function slugify(txt){
+  return String(txt||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'');
+}
+function capUrl(slug){return location.origin+'/contato/'+slug;}
+function atualizarUrlCaptura(){
+  var s=slugify(val('cp-slug')||val('cp-nome'))||'nome-da-pagina';
+  document.getElementById('cp-url').textContent='/contato/'+s;
+}
+document.getElementById('cp-nome').addEventListener('input',function(){
+  if(!slugManual)set('cp-slug',slugify(this.value));
+  atualizarUrlCaptura();
+});
+document.getElementById('cp-slug').addEventListener('input',function(){
+  this.value=slugify(this.value);
+  slugManual=!!this.value;
+  atualizarUrlCaptura();
+});
+
+function limparCaptura(){
+  editandoCap=null;slugManual=false;
+  document.getElementById('form-captura').reset();
+  document.getElementById('cp-ativo').checked=true;
+  ['cp-slug','cp-imagem-url','cp-arquivo-url','cp-arquivo-nome','cp-link'].forEach(function(id){set(id,'');});
+  document.getElementById('cp-botao').value='Quero receber';
+  document.getElementById('cp-imagem-preview').innerHTML='';
+  document.getElementById('cp-arquivo-info').textContent='';
+  document.getElementById('form-captura-titulo').textContent='Nova captura';
+  document.getElementById('cp-salvar').textContent='Criar captura';
+  document.getElementById('cp-cancelar').hidden=true;
+  atualizarUrlCaptura();
+}
+
+document.getElementById('cp-imagem-file').addEventListener('change',function(){
+  var file=this.files[0];if(!file)return;
+  if(!/image\/(png|jpe?g|webp|avif)/.test(file.type)){this.value='';return falha(new Error('Use uma imagem PNG, JPG, WebP ou AVIF.'));}
+  if(file.size>5*1024*1024){this.value='';return falha(new Error('A imagem deve ter no máximo 5 MB.'));}
+  var ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+  var path='imagens/'+Date.now()+'-'+(file.name.replace(/\.[^.]+$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)||'arte')+'.'+ext;
+  enviarStorage('capturas',path,file,'cp-imagem-bar',function(url){
+    set('cp-imagem-url',url);
+    document.getElementById('cp-imagem-preview').innerHTML='<img src="'+esc(url)+'" alt="" style="max-width:220px;border-radius:10px;border:1px solid var(--borda-forte);margin-top:8px">';
+    msg('Imagem enviada — salve a captura.');
+  });
+});
+document.getElementById('cp-arquivo-file').addEventListener('change',function(){
+  var file=this.files[0];if(!file)return;
+  if(file.size>50*1024*1024){this.value='';return falha(new Error('O arquivo deve ter no máximo 50 MB.'));}
+  var ext=(file.name.split('.').pop()||'bin').toLowerCase();
+  var path='arquivos/'+Date.now()+'-'+(file.name.replace(/\.[^.]+$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)||'arquivo')+'.'+ext;
+  enviarStorage('capturas',path,file,'cp-arquivo-bar',function(url){
+    set('cp-arquivo-url',url);set('cp-arquivo-nome',file.name);
+    document.getElementById('cp-arquivo-info').textContent='Enviado: '+file.name;
+    msg('Arquivo enviado — salve a captura.');
+  });
+});
+document.getElementById('cp-cancelar').addEventListener('click',limparCaptura);
+
+function capTipo(c){
+  var t=[];if(c.arquivo_url)t.push('Arquivo');if(c.link_url)t.push('Link');
+  return t.length?t.join(' + '):'—';
+}
+
+function capturas(){
+  Promise.all([
+    db().from('capturas').select('*').order('criado_em',{ascending:false}),
+    db().from('captura_leads').select('id,captura_id,nome,email,whatsapp,criado_em').order('criado_em',{ascending:false}).limit(2000)
+  ]).then(function(rs){
+    if(rs[0].error)return falha(rs[0].error);
+    capturasCache=rs[0].data||[];
+    leadsCache=rs[1].error?[]:(rs[1].data||[]);
+    pintarCapturas();pintarLeads();
+  }).catch(falha);
+}
+
+function pintarCapturas(){
+  var contagem={};
+  leadsCache.forEach(function(l){contagem[l.captura_id]=(contagem[l.captura_id]||0)+1;});
+  document.getElementById('tb-capturas').innerHTML=capturasCache.map(function(c){
+    var url=capUrl(c.slug);
+    return '<tr><td><b>'+esc(c.titulo)+'</b></td>'+
+      '<td><a href="'+esc(url)+'" target="_blank" rel="noopener" style="color:#d9a8ff">/contato/'+esc(c.slug)+' ↗</a></td>'+
+      '<td>'+esc(c.headline||'—')+'</td><td>'+capTipo(c)+'</td>'+
+      '<td><b>'+esc(String(contagem[c.id]||0))+'</b></td>'+
+      '<td>'+(c.ativo?'No ar':'Pausada')+'</td>'+
+      '<td><button class="acao mini ghost" data-cap-editar="'+c.id+'">Editar</button> '+
+      '<button class="acao mini ghost" data-cap-copiar="'+esc(url)+'">Copiar link</button> '+
+      '<button class="acao mini perigo" data-cap-apagar="'+c.id+'">Apagar</button></td></tr>';
+  }).join('')||'<tr><td colspan="7" style="color:var(--mut)">Nenhuma captura ainda. Crie a primeira acima.</td></tr>';
+
+  var sel=document.getElementById('cp-filtro'),atual=sel.value;
+  sel.innerHTML='<option value="">Todas as capturas</option>'+capturasCache.map(function(c){
+    return '<option value="'+c.id+'">'+esc(c.titulo)+'</option>';
+  }).join('');
+  var achou=capturasCache.some(function(c){return c.id===atual;});
+  sel.value=achou?atual:'';
+}
+
+function leadsFiltrados(){
+  var filtro=document.getElementById('cp-filtro').value;
+  return leadsCache.filter(function(l){return !filtro||l.captura_id===filtro;});
+}
+
+function pintarLeads(){
+  var mapa={};capturasCache.forEach(function(c){mapa[c.id]=c.titulo;});
+  document.getElementById('tb-leads').innerHTML=leadsFiltrados().map(function(l){
+    var d=new Date(l.criado_em);
+    var quando=isNaN(d)?'—':d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+    var fone=String(l.whatsapp||'').replace(/\D/g,'');
+    var wa=fone?'<a href="https://wa.me/'+esc(fone)+'" target="_blank" rel="noopener" style="color:#9be89b">'+esc(fone)+' ↗</a>':esc(fone||'—');
+    return '<tr><td>'+esc(quando)+'</td><td><b>'+esc(l.nome)+'</b></td>'+
+      '<td><a href="mailto:'+esc(l.email)+'" style="color:#d9a8ff">'+esc(l.email)+'</a></td>'+
+      '<td>'+wa+'</td><td>'+esc(mapa[l.captura_id]||'—')+'</td>'+
+      '<td><button class="acao mini ghost" data-lead-apagar="'+l.id+'">Apagar</button></td></tr>';
+  }).join('')||'<tr><td colspan="6" style="color:var(--mut)">Nenhum contato ainda. Os envios da página aparecem aqui.</td></tr>';
+}
+
+document.getElementById('cp-filtro').addEventListener('change',pintarLeads);
+
+document.getElementById('cp-exportar').addEventListener('click',function(){
+  var mapa={};capturasCache.forEach(function(c){mapa[c.id]=c.titulo;});
+  var linhas=[['Data','Nome','E-mail','WhatsApp','Captura']];
+  leadsFiltrados().forEach(function(l){
+    linhas.push([new Date(l.criado_em).toLocaleString('pt-BR'),l.nome,l.email,l.whatsapp,mapa[l.captura_id]||'']);
+  });
+  var csv=linhas.map(function(l){
+    return l.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(';');
+  }).join('\r\n');
+  var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='capturas-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
+});
+
+document.getElementById('form-captura').addEventListener('submit',function(e){
+  e.preventDefault();
+  var nome=val('cp-nome').trim();
+  var slug=slugify(val('cp-slug')||nome);
+  var headline=val('cp-headline').trim();
+  var arquivo=val('cp-arquivo-url'),link=val('cp-link').trim();
+  if(!nome)return falha(new Error('Digite o nome da captura.'));
+  if(!slug)return falha(new Error('O endereço da página precisa ter letras ou números.'));
+  if(!headline)return falha(new Error('Digite a headline que o lead vai ver.'));
+  if(!arquivo&&!link)return falha(new Error('Anexe o arquivo que o lead vai receber ou informe um link.'));
+  var d={slug:slug,titulo:nome,headline:headline,subheadline:val('cp-sub').trim(),
+    descricao:val('cp-desc').trim(),imagem_url:val('cp-imagem-url'),
+    arquivo_url:arquivo,arquivo_nome:val('cp-arquivo-nome'),link_url:link,
+    botao_texto:val('cp-botao').trim()||'Quero receber',
+    ativo:document.getElementById('cp-ativo').checked};
+  var q=editandoCap?db().from('capturas').update(d).eq('id',editandoCap):db().from('capturas').insert(d);
+  q.then(function(r){
+    if(r.error){
+      if(/duplicate key|unique/i.test(r.error.message||''))return falha(new Error('Já existe uma captura em /contato/'+slug+'. Escolha outro endereço.'));
+      return falha(r.error);
+    }
+    msg(editandoCap?'Captura atualizada.':'Captura publicada em /contato/'+slug+'.');
+    limparCaptura();capturas();
+  });
+});
+
+document.getElementById('tb-capturas').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.capEditar){
+    db().from('capturas').select('*').eq('id',b.dataset.capEditar).single().then(function(r){
+      if(r.error)return falha(r.error);
+      var c=r.data;editandoCap=c.id;slugManual=true;
+      set('cp-nome',c.titulo);set('cp-slug',c.slug);
+      document.getElementById('cp-headline').value=c.headline||'';
+      document.getElementById('cp-sub').value=c.subheadline||'';
+      document.getElementById('cp-desc').value=c.descricao||'';
+      document.getElementById('cp-botao').value=c.botao_texto||'Quero receber';
+      document.getElementById('cp-ativo').checked=!!c.ativo;
+      set('cp-imagem-url',c.imagem_url||'');set('cp-arquivo-url',c.arquivo_url||'');
+      set('cp-arquivo-nome',c.arquivo_nome||'');set('cp-link',c.link_url||'');
+      document.getElementById('cp-imagem-preview').innerHTML=c.imagem_url?'<img src="'+esc(c.imagem_url)+'" alt="" style="max-width:220px;border-radius:10px;border:1px solid var(--borda-forte);margin-top:8px">':'';
+      document.getElementById('cp-arquivo-info').textContent=c.arquivo_nome?'Enviado: '+c.arquivo_nome:'';
+      document.getElementById('form-captura-titulo').textContent='Editando: '+c.titulo;
+      document.getElementById('cp-salvar').textContent='Salvar alterações';
+      document.getElementById('cp-cancelar').hidden=false;
+      atualizarUrlCaptura();
+      irPara('captura');
+    });
+  } else if(b.dataset.capCopiar){
+    var url=b.dataset.capCopiar;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){msg('Link copiado: '+url);}).catch(function(){prompt('Copie o link:',url);});
+    } else prompt('Copie o link:',url);
+  } else if(b.dataset.capApagar){
+    if(!confirm('Apagar esta captura? A página sai do ar e os contatos dela são removidos.'))return;
+    db().from('capturas').delete().eq('id',b.dataset.capApagar).then(function(r){
+      if(r.error)return falha(r.error);msg('Captura apagada.');capturas();});
+  }
+});
+
+document.getElementById('tb-leads').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.leadApagar){
+    if(!confirm('Apagar este contato?'))return;
+    db().from('captura_leads').delete().eq('id',b.dataset.leadApagar).then(function(r){
+      if(r.error)return falha(r.error);msg('Contato apagado.');capturas();});
   }
 });
 
